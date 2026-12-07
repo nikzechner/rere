@@ -4,19 +4,11 @@ Work through the steps in order. Free steps first: they tell you what's worth pa
 
 **Prices** are treg.to's at the time of writing (December 2026) and change. Always read the current price with `catalog_get` before a call, and if an endpoint name has moved, find it with `catalog_search` by describing the job ("Meta ads by advertiser domain"). `balance`, `catalog_search` and `catalog_get` are free. Any answer you already paid for can be read again for free with `call_result` and its call id.
 
-**The ledger.** Every paid call gets a row in `evidence/ledger.md` as you make it:
-
-```markdown
-| # | Endpoint | What was asked | Call id | Cost (USD) | What came back |
-|---|---|---|---|---|---|
-| 1 | spyfu.google.domain.overview | example.com, US, 12 months | 01a2… | 0.0120 | monthly organic clicks, keywords, paid clicks, ad budget |
-```
-
-Add the balance before and after, and a line on anything that came back empty (some empty answers are still charged).
+**Keep a ledger.** Note every paid call as you make it: endpoint, what was asked, call id, cost, and what came back. Check the balance before and after, and note anything that came back empty (some empty answers are still charged). The answer ends with the total and the balance left.
 
 ## 1 · Map the site (free)
 
-- **Sitemaps.** `robots.txt` → every sitemap index → every sitemap. Count URLs per sitemap and per URL pattern (`/apps/*/integrations/*`, `/templates/*`, `/blog/*`, `/l/*`, `/compare/*`). Patterns with thousands of URLs are template pages; hand-written pages are the thin slice left over. For huge sitemaps, count the first and last file and work out the middle, and say so. Save `evidence/sitemap-counts.txt`.
+- **Sitemaps.** `robots.txt` → every sitemap index → every sitemap. Count URLs per sitemap and per URL pattern (`/apps/*/integrations/*`, `/templates/*`, `/blog/*`, `/l/*`, `/compare/*`). Patterns with thousands of URLs are template pages; hand-written pages are the thin slice left over. For huge sitemaps, count the first and last file and work out the middle, and say so.
 - **Homepage.** The first screen's headline, sub-line and buttons, word for word. The main menu (does it sort visitors by tool, role, industry or job?). Trust signals further down (security badges, logo bands, user counts), as a checklist.
 - **Pricing.** Plans, what the free plan includes, what pushes people up (limits, deadlines, "most popular" badges), whether monthly or yearly is shown first.
 - **Sign-up.** What it asks for (Google, email, name, card or not).
@@ -29,8 +21,6 @@ Add the balance before and after, and a line on anything that came back empty (s
 - Which events go where: page view, sign-up, the activation event (first project, first workflow switched on...), upgrade/payment, demo request. Conversion tags with a fixed value say what an event is worth to them.
 - What waits for consent. If you have a browser tool, load the page from the EU without accepting and list the requests that fire anyway.
 - Odd tricks are worth a line: fake page paths fired as audience pixels, a tag per funnel stage.
-
-Save the cleaned tag list as `evidence/tags.txt`.
 
 ## 3 · Search (treg, about $0.05)
 
@@ -61,7 +51,7 @@ Two routes. Start cheap; add the rich one if the budget allows.
 | Rich | `upspring.ads.landing_page.list.by_advertiser` | ~$0.07 | Landing pages with their share of ad traffic |
 | Creatives | AnyAPI `facebook.ad_details` | ~$0.0012 per ad | The real picture or video and the post text for an ad id |
 
-Upspring's analysed ads can be US-only: a country-filtered search may return nothing and still be charged. Download every creative you'll show into `img/ads/` (pictures as WebP or JPEG, videos as MP4 under 3 MB with a poster frame).
+Upspring's analysed ads can be US-only: a country-filtered search may return nothing and still be charged. To say what's on an ad's picture, open its creative URL and look; you don't need to keep the file.
 
 ### Google
 
@@ -82,12 +72,14 @@ Never call an ad "the best" without saying why. Use one or more of:
 
 1. **A provider's strength ranking** (Upspring's "best" order).
 2. **Run time.** An ad that has run for months is paying for itself; advertisers switch losers off within days.
-3. **Re-runs.** The same picture or idea in several ads is a winner they keep re-cutting. Compare creative files by hash to catch exact reuse.
+3. **Re-runs.** The same picture or idea in several ads is a winner they keep re-cutting. Compare creative URLs or files to catch exact reuse.
 4. **Reach**, where the ad library shows it (EU/UK transparency data).
 
 Then group the strong ads by idea (pain, use case, customer proof, product demo, partner/creator video) and count the versions of each.
 
 ### Links to every ad you show
+
+Link to these pages, but don't fetch them yourself: the Facebook, LinkedIn and TikTok ad libraries forbid automated access in their robots.txt. The ad data comes from treg's providers.
 
 - Meta Ad Library: `https://www.facebook.com/ads/library/?id=<ad id>`
 - Google Ads Transparency: `https://adstransparency.google.com/advertiser/<advertiser id>/creative/<creative id>`
@@ -96,12 +88,10 @@ Then group the strong ads by idea (pain, use case, customer proof, product demo,
 ## 5 · The best flow (free)
 
 1. Pick the strongest ad that has a known landing page. If a different ad's page matches its promise better, follow that one too ("their biggest flow" and "their best-matched flow").
-2. Open the landing page at phone size for social ads (viewport 390 × 844, device scale 3) or desktop size for search ads. Hide the cookie banner with CSS (`#onetrust-consent-sdk, #CybotCookiebotDialog, [id*="cookie"] { display: none !important }`); never click it.
-3. Screenshot the first screen. Then go where the ad's button leads (usually "Sign up" or "Start free") and screenshot the sign-up's first screen. Don't submit anything.
-4. Write down what people tap between screens, and judge the match: does the page repeat the ad's promise? **Strong** (same promise, sign-up right there), **partial**, **weak** (different story), **mismatch**, or **stale** (the ad promises something the site no longer says).
-5. Do the same for the other top ads' landing pages (desktop screenshots are enough), so the report can say what share of ad clicks lands on a matching page.
-
-Playwright works well: `devices["iPhone 13"]` with `viewport: { width: 390, height: 844 }`, wait 4 s, add the hide-banner style twice (before and after the wait).
+2. Open the landing page the way people see it: with a browser tool at phone size for social ads (390 × 844) or desktop size for search ads, hiding the cookie banner with CSS (`#onetrust-consent-sdk, #CybotCookiebotDialog, [id*="cookie"] { display: none !important }`) and never clicking it. No browser tool? Fetch the HTML; the headline and buttons are usually in it.
+3. Note the first screen word for word: headline, sub-line, main button. Then follow the button the ad points to (usually "Sign up" or "Start free") and note what the sign-up asks for. Don't submit anything.
+4. Note what people tap between steps, and judge the match: does the page repeat the ad's promise? **Strong** (same promise, sign-up right there), **partial**, **weak** (different story), **mismatch**, or **stale** (the ad promises something the site no longer says).
+5. Do the same for the other top ads' landing pages, so the answer can say what share of ad clicks lands on a matching page.
 
 ## 6 · Off-site (optional, cents)
 
