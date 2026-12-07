@@ -1,0 +1,12 @@
+{
+  "name": "rere",
+  "description": "RERE, reverse engineer revenue engines: find out how any company gets its customers, from every way in to the free sign-up. Ads, landing pages, funnels, SEO, AI search and tracking, as a sourced report and a visual page to share.",
+  "author": {
+    "name": "Nik Zechner",
+    "url": "https://centipage.com"
+  },
+  "homepage": "https://github.com/nikzechner/rere",
+  "repository": "https://github.com/nikzechner/rere",
+  "license": "MIT",
+  "keywords": ["marketing", "growth", "teardown", "competitive-analysis", "ads", "landing-pages", "funnels", "seo", "ai-search", "tracking"]
+}

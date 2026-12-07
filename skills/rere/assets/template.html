@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  RERE page template. Copy it to rere/<domain>/index.html and replace every example
+  (the fictional "Acme") with the real teardown, chapter by chapter (references/chapters.md).
+  Every component below is one kind of visual (references/page.md says which fact gets which).
+  Pictures live next to the page in img/. Keep the "Made with RERE" credit at the end.
+-->
+<title>How Acme gets its customers · RERE teardown</title>
+<meta name="description" content="How Acme gets its customers: its pages, ads, landing pages, tracking and AI search, in plain words with sources.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@500&family=Caveat:wght@500..700&display=swap" rel="stylesheet">
+<script>
+  // A picture that doesn't load turns into a labelled placeholder, and rereCheck() lists it.
+  document.addEventListener("error", (e) => {
+    const t = e.target;
+    if (t.tagName !== "IMG" || t.dataset.missing) return;
+    t.dataset.missing = t.getAttribute("src");
+    if (t.closest(".logos, .plats, .chips, .who, .gate, .ph, .dots-grid")) return;
+    const d = document.createElement("div");
+    d.className = (t.className + " missing").trim();
+    d.dataset.missing = t.dataset.missing;
+    d.textContent = "missing picture: " + t.dataset.missing;
+    t.replaceWith(d);
+  }, true);
+</script>
+<style>
+/* ---------------------------------------------------------------- base */
+:root {
+  --ink: #0c0c0e; --text: #1d1d21; --muted: #5f5f67; --faint: #8e8e96;
+  --line: #ececef; --line-2: #e1e1e6; --soft: #f7f7f8;
+  --pen: #1f45c9;
+  --shadow: 0 1px 2px rgb(16 16 20 / .04), 0 14px 32px -20px rgb(16 16 20 / .16);
+  /* one color per chapter, to guide the eye */
+  --orange: #f2590c; --violet: #7c3aed; --blue: #2563eb; --green: #16a34a; --pink: #db2777; --teal: #0d9488;
+  --amber: #d97706; --sky: #0284c7; --rose: #e11d48; --indigo: #4f46e5; --lime: #65a30d; --slate: #18181b;
+  --brand: #ff4f00; /* the company's own color: set it to theirs */
+  --c: var(--slate);
+  --mono: "Geist Mono", ui-monospace, Menlo, monospace;
+  --hand: "Caveat", "Segoe Print", cursive;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { font-family: "Geist", ui-sans-serif, system-ui, sans-serif; color: var(--text); background: #fff; letter-spacing: -0.011em; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+img, video, svg { display: block; max-width: 100%; }
+ol, ul { list-style: none; }
+a { color: inherit; }
+p a, li a, td a { text-decoration: underline; text-decoration-color: #c9c9cf; text-underline-offset: 3px; }
+strong, b { font-weight: 600; color: var(--ink); }
+code { font: 500 .86em var(--mono); letter-spacing: 0; background: #f4f4f6; border: 1px solid var(--line); border-radius: 6px; padding: 1px 5px; }
+.wrap { max-width: 1184px; margin: 0 auto; padding: 0 32px; }
+@media (max-width: 640px) { .wrap { padding: 0 18px; } }
+
+/* ---------------------------------------------------------------- handwriting: notes and pen marks */
+.note { font: 600 30px/1 var(--hand); color: var(--pen); rotate: -3deg; letter-spacing: 0; text-shadow: 0 0 2px #fff, 0 0 4px #fff; }
+/* A note sits in its own space above (or below) the card it's about: never on a border, never over text. */
+.noted { display: flex; flex-direction: column; }
+.noted > .note { align-self: flex-end; margin: 0 26px 10px 0; }
+.noted.left > .note { align-self: flex-start; margin: 0 0 10px 22px; }
+.noted.below > .note { order: 2; margin: 10px 26px 0 0; }
+.note.inline { display: inline-block; margin-top: 6px; }
+.pen { position: relative; display: inline-block; white-space: nowrap; }
+.pen > svg, .spot > svg { position: absolute; max-width: none; pointer-events: none; overflow: visible; }
+.pen > svg path, .ink path { fill: none; stroke: var(--pen); stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------------------------------------------------------------- header */
+.hero { padding: 56px 0 0; }
+.crumbs { font: 500 13px var(--mono); color: var(--faint); letter-spacing: .02em; }
+.crumbs a { text-decoration: none; }
+.who { display: flex; align-items: center; gap: 12px; margin-top: 30px; }
+.who img { width: 44px; height: 44px; padding: 7px; border: 1px solid var(--line-2); border-radius: 12px; background: #fff; }
+.who b { display: block; font-size: 18px; }
+.who span { font: 500 13px var(--mono); color: var(--faint); }
+h1 { margin-top: 26px; max-width: 920px; font-size: clamp(44px, 7vw, 92px); line-height: .98; font-weight: 650; letter-spacing: -0.05em; color: var(--ink); }
+.intro { margin-top: 24px; max-width: 690px; font-size: clamp(18px, 1.7vw, 21px); line-height: 1.5; color: var(--muted); }
+.byline { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; font-size: 14px; color: var(--muted); }
+.byline .sep { color: #c9c9cf; }
+
+/* ---------------------------------------------------------------- overview: the short version, the chapters */
+.overview { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 12px 32px; margin-top: 96px; padding-top: 28px; border-top: 1px solid var(--line); }
+.label { font: 500 12px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--faint); }
+.short { counter-reset: s; }
+.short li { counter-increment: s; display: grid; grid-template-columns: 34px minmax(0, 1fr); padding: 13px 0; border-bottom: 1px solid var(--line); font-size: 17px; line-height: 1.55; }
+.short li::before { content: counter(s, decimal-leading-zero); font: 500 12px/2.1 var(--mono); color: var(--faint); }
+.toc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 20px; margin-top: 18px; }
+.toc a { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 15px; text-decoration: none; color: var(--text); }
+.toc a:hover { color: var(--c); }
+.toc span { display: inline-grid; place-items: center; width: 26px; height: 20px; border-radius: 6px; background: color-mix(in srgb, var(--c) 14%, #fff); color: var(--c); font: 600 11px var(--mono); }
+@media (max-width: 800px) { .overview { grid-template-columns: minmax(0, 1fr); } .toc { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------------------------------------------------------------- chapters */
+.ch { padding-top: 140px; scroll-margin-top: 20px; }
+.ch.lead { padding-top: 64px; }
+.kicker { display: flex; align-items: center; gap: 12px; font: 500 13px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--c); }
+.kicker b { display: inline-grid; place-items: center; min-width: 30px; height: 24px; padding: 0 7px; border-radius: 8px; background: var(--c); color: #fff; font-weight: 600; }
+.kicker i { width: 30px; height: 2px; background: var(--c); opacity: .55; }
+h2 { margin-top: 18px; max-width: 840px; font-size: clamp(34px, 4.6vw, 58px); line-height: 1.02; font-weight: 650; letter-spacing: -0.045em; color: var(--ink); }
+h2 em { font-style: normal; color: var(--c); }
+.lede { margin-top: 18px; max-width: 720px; font-size: 19px; line-height: 1.5; color: var(--muted); }
+.blocks { display: grid; gap: 28px; margin-top: 40px; }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; align-items: start; }
+.card { position: relative; padding: 24px 26px; border: 1px solid var(--line); border-radius: 20px; background: #fff; box-shadow: var(--shadow); }
+/* a straight strip of the chapter color along the top edge */
+.card.band { background-image: linear-gradient(var(--c), var(--c)); background-size: calc(100% - 44px) 3px; background-position: 50% 0; background-repeat: no-repeat; }
+.h3 { font-size: 17px; font-weight: 600; color: var(--ink); margin-bottom: 14px; }
+.src { margin-top: 12px; font: 500 12px/1.5 var(--mono); color: var(--faint); letter-spacing: 0; }
+.est { display: inline-block; margin-left: 6px; padding: 1px 7px; border: 1px solid #f1d9a6; border-radius: 6px; background: #fff8e6; color: #8a5a00; font-size: 10.5px; letter-spacing: .04em; text-transform: uppercase; }
+.caption { margin-top: 12px; max-width: 760px; font-size: 14.5px; line-height: 1.55; color: var(--muted); }
+.sowhat { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 22px 26px; border: 1px solid color-mix(in srgb, var(--c) 24%, #fff); border-radius: 18px; background: color-mix(in srgb, var(--c) 7%, #fff); font-size: 18px; line-height: 1.5; color: var(--ink); }
+.sowhat .note { color: var(--c); font-size: 28px; text-shadow: none; }
+@media (max-width: 640px) { .sowhat { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+
+/* ---------------------------------------------------------------- 1 · growth map: every way in → the free sign-up */
+.grow-host { container: grow / inline-size; }
+.grow { position: relative; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(48px, .4fr) minmax(0, .78fr); align-items: center; padding: 32px; border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow);
+  background: radial-gradient(55% 75% at 80% 50%, color-mix(in srgb, var(--c) 10%, transparent), transparent 72%), radial-gradient(circle at 1px 1px, rgb(16 16 20 / .07) 1px, transparent 1.5px) 0 0 / 18px 18px, #fff; }
+.grow > svg.wires { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; overflow: visible; }
+.grow-in { position: relative; z-index: 2; display: grid; gap: 10px; }
+.grow-in li { position: relative; }
+.grow-in a, .grow-in .src-row { display: flex; align-items: center; gap: 14px; padding: 12px 16px 12px 12px; border: 1px solid var(--line-2); border-radius: 16px; background: #fff; text-decoration: none; transition: border-color .2s, box-shadow .2s; }
+.grow-in a:hover { border-color: color-mix(in srgb, var(--c) 45%, #fff); box-shadow: 0 12px 26px -16px color-mix(in srgb, var(--c) 70%, transparent); }
+.logos { display: flex; flex: none; width: 78px; }
+.logos img { width: 34px; height: 34px; padding: 8px; border: 1px solid var(--line-2); border-radius: 11px; background: #fff; }
+.logos img:first-child { background: color-mix(in srgb, var(--c) 9%, #fff); border-color: color-mix(in srgb, var(--c) 25%, #fff); }
+.logos img + img { margin-left: -12px; }
+.grow-in .t { display: grid; gap: 2px; min-width: 0; }
+.grow-in .t b { font-size: 15.5px; line-height: 1.3; }
+.grow-in .t em { font-style: normal; font-size: 21px; font-weight: 700; color: var(--c); letter-spacing: -0.035em; }
+.grow-in .t small { font-size: 13px; line-height: 1.4; color: var(--muted); }
+.grow-hub { position: relative; z-index: 2; justify-self: center; width: 16px; height: 16px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 6px color-mix(in srgb, var(--c) 18%, transparent); }
+.grow-goal { position: relative; z-index: 2; display: grid; gap: 12px; padding: 16px; border: 1px solid color-mix(in srgb, var(--c) 28%, var(--line)); border-radius: 20px; background: #fff; box-shadow: 0 26px 50px -30px color-mix(in srgb, var(--c) 60%, rgb(0 0 0 / .4)); }
+.grow-goal .head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; }
+.grow-goal .head b { font-size: 19px; }
+.grow-goal img { width: 100%; border-radius: 12px; border: 1px solid var(--line); }
+.facts { display: flex; flex-wrap: wrap; gap: 6px; }
+.facts span { padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--c) 10%, #fff); color: color-mix(in srgb, var(--c) 78%, #000); font-size: 12.5px; font-weight: 600; }
+.facts span::before { content: "✓ "; }
+/* narrow: no lines; a rail in the sources' colors runs down into the sign-up */
+@container grow (max-width: 679px) {
+  .grow { grid-template-columns: 30px minmax(0, 1fr); row-gap: 16px; padding: 22px 18px 20px 14px; }
+  .grow > svg.wires { display: none; }
+  .grow .grow-in { grid-column: 1 / -1; padding-left: 30px; }
+  .grow-in::before { content: ""; position: absolute; left: 11px; top: 26px; bottom: -40px; width: 2px; background: linear-gradient(180deg, #d9d9df, var(--c)); }
+  .grow-in li::before { content: ""; position: absolute; left: -24px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px #fff; }
+  .logos { width: auto; } .logos img + img { display: none; }
+  .grow-hub { grid-column: 1; align-self: start; margin-top: 14px; }
+  .grow-goal { grid-column: 2; max-width: 380px; }
+}
+
+/* ---------------------------------------------------------------- big numbers */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); border: 1px solid var(--line); border-radius: 20px; background: #fff; box-shadow: var(--shadow); overflow: hidden; }
+/* lines between the numbers in any layout: each one draws its left and top edge; the outer ones get clipped */
+.stat { padding: 24px 26px; box-shadow: -1px 0 var(--line), 0 -1px var(--line); }
+.stat .num { display: block; font-size: clamp(32px, 3.5vw, 46px); line-height: 1.08; font-weight: 600; letter-spacing: -0.045em; color: var(--ink); }
+.stat p { margin-top: 10px; font-size: 15.5px; line-height: 1.45; }
+.stat small { display: block; margin-top: 4px; font-size: 13.5px; color: var(--muted); }
+
+/* ---------------------------------------------------------------- bars */
+.bars { display: grid; gap: 14px; }
+.bar { display: grid; grid-template-columns: minmax(120px, 34%) minmax(0, 1fr) auto; align-items: center; gap: 14px; font-size: 14.5px; }
+.bar .track { display: flex; height: 12px; border-radius: 6px; background: #f0f0f2; overflow: hidden; }
+/* one .fill is a bar; several .fills are a stacked bar (--seg sets each part's color) */
+.bar .fill { flex: none; width: var(--w); height: 100%; background: var(--seg, #3a3a40); }
+.bar .fill:only-child { border-radius: 6px; }
+.bar.hi .fill { background: var(--seg, var(--c)); }
+.bar b { font: 600 14px var(--mono); }
+@media (max-width: 640px) { .bar { grid-template-columns: minmax(0, 1fr) auto; } .bar .track { grid-column: 1 / -1; grid-row: 2; } }
+.key { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-bottom: 16px; font-size: 13.5px; color: var(--muted); }
+.key i { display: inline-block; width: 14px; height: 14px; margin-right: 7px; border-radius: 4px; vertical-align: -2px; background: var(--k); }
+
+/* ---------------------------------------------------------------- before → after */
+.compare { display: grid; gap: 18px; }
+.cmp .top { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
+.cmp .top b { font-size: 17px; }
+.cmp .top em { font-style: normal; font-size: 28px; font-weight: 700; letter-spacing: -0.04em; color: var(--c); }
+.cmp .b { display: flex; align-items: center; height: 40px; width: var(--w); min-width: 130px; margin-top: 6px; padding: 0 14px; border-radius: 10px; background: #e4e4e7; font: 600 15px var(--mono); color: #3f3f46; }
+.cmp .b.after { background: var(--c); color: #fff; }
+.cmp-key { display: flex; gap: 20px; font-size: 13.5px; color: var(--muted); }
+.cmp-key i { display: inline-block; width: 14px; height: 14px; margin-right: 6px; border-radius: 4px; vertical-align: -2px; background: #e4e4e7; }
+.cmp-key i.after { background: var(--c); }
+
+/* ---------------------------------------------------------------- waffle: 100 squares */
+.waffle { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 32px; align-items: start; }
+.waffle .cells { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
+.waffle .cells i { aspect-ratio: 1; border-radius: 6px; background: var(--cell); }
+.waffle .legend { display: grid; gap: 12px; max-width: 440px; }
+.waffle .legend li { display: grid; grid-template-columns: 16px 1fr auto; gap: 10px; align-items: start; font-size: 14.5px; }
+.waffle .legend i { width: 16px; height: 16px; margin-top: 2px; border-radius: 4px; background: var(--cell); }
+.waffle .legend em { font: 500 13px var(--mono); font-style: normal; color: var(--muted); }
+.waffle .legend li.hi { color: var(--c); font-weight: 600; }
+@media (max-width: 760px) { .waffle { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------------------------------------------------------------- N of M dots */
+.dots-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px; max-width: 640px; }
+.dots-grid span { aspect-ratio: 1; border-radius: 22%; display: grid; place-items: center; }
+.dots-grid .on { background: var(--brand); }
+.dots-grid .on img { width: 52%; }
+.dots-grid .off { border: 2.5px dashed #cfcfd6; }
+.dots-key { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 18px; font-size: 14px; color: var(--muted); }
+.dots-key i { display: inline-block; width: 14px; height: 14px; margin-right: 8px; border-radius: 4px; background: var(--brand); vertical-align: -2px; }
+.dots-key i.off { background: none; border: 2px dashed #cfcfd6; }
+
+/* ---------------------------------------------------------------- the ad wall: real creatives, ranked */
+.adwall { container: adwall / inline-size; }
+.ads { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+@container adwall (max-width: 899px) { .ads { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container adwall (max-width: 559px) {
+  .ads { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 82%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; scrollbar-width: none; }
+  .ads > * { scroll-snap-align: start; }
+}
+.ad { display: flex; flex-direction: column; gap: 10px; padding: 16px 14px; border: 1px solid var(--line); border-radius: 18px; background: #fff linear-gradient(var(--g, var(--c)), var(--g, var(--c))) 50% 0 / calc(100% - 44px) 3px no-repeat; box-shadow: var(--shadow); }
+.ad .top { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.ad .rank { display: inline-grid; place-items: center; min-width: 34px; height: 26px; padding: 0 8px; border-radius: 8px; background: var(--g, var(--c)); color: #fff; font: 700 13px var(--mono); }
+.ad .since { margin-left: auto; font: 500 11px var(--mono); color: var(--faint); }
+.same { align-self: start; padding: 3px 9px; border-radius: 999px; border: 1px dashed color-mix(in srgb, var(--pen) 45%, #fff); color: var(--pen); font-size: 12px; font-weight: 600; }
+.same::before { content: "↺ "; }
+.angle { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; }
+.angle span:first-child { padding: 3px 9px; border-radius: 999px; background: color-mix(in srgb, var(--g, var(--c)) 13%, #fff); color: color-mix(in srgb, var(--g, var(--c)) 82%, #000); font-weight: 600; }
+.angle .aud { color: var(--faint); font-size: 12.5px; }
+.ad .about { font-size: 14px; line-height: 1.5; }
+.ad .library { margin-top: auto; font-size: 12.5px; color: var(--muted); }
+/* a feed post, built from the real ad: its post text, its creative, its headline and button */
+.post { display: grid; overflow: hidden; border: 1px solid var(--line-2); border-radius: 12px; background: #fff; font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; letter-spacing: 0; }
+.post .ph { display: flex; align-items: center; gap: 8px; padding: 9px 10px 6px; }
+.post .ph img { width: 28px; height: 28px; padding: 5px; border-radius: 50%; border: 1px solid var(--line); }
+.post .ph b { display: block; font-size: 13px; color: #050505; }
+.post .ph small { font-size: 11px; color: #65676b; }
+.post .ph .dots { margin-left: auto; color: #65676b; font-weight: 700; }
+.post .tx { margin: 0 10px 8px; max-height: 4.1em; overflow: hidden; font-size: 12.5px; line-height: 1.38; color: #050505; -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); mask-image: linear-gradient(180deg, #000 55%, transparent); }
+.post .media img, .post .media video { width: 100%; aspect-ratio: var(--ratio, 4 / 5); object-fit: cover; background: #f0f2f5; }
+.post .pb { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: #f0f2f5; }
+.post .pb span:first-child { display: grid; min-width: 0; line-height: 1.2; }
+.post .pb small { font-size: 10.5px; color: #65676b; }
+.post .pb b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: #050505; }
+.post .cta { margin-left: auto; flex: none; padding: 6px 11px; border-radius: 6px; background: #e4e6eb; font-size: 12.5px; font-weight: 600; color: #050505; }
+
+/* ---------------------------------------------------------------- an ad and the page it lands on */
+.match { container: match / inline-size; display: grid; gap: 16px; }
+.m-row { display: grid; grid-template-columns: 200px 56px minmax(0, 1.05fr) minmax(0, 1fr); gap: 0 14px; align-items: center; padding: 20px 22px; border: 1px solid var(--line); border-radius: 22px; background: #fff; box-shadow: var(--shadow); }
+.m-row .arrow path { fill: none; stroke: var(--pen); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.page { overflow: hidden; padding: 10px 12px 13px; border: 1px solid var(--line); border-radius: 14px; background: var(--soft); }
+.page .url { display: flex; align-items: center; gap: 8px; }
+.page .url i { width: 7px; height: 7px; border-radius: 50%; background: #d6d6dc; box-shadow: 11px 0 #d6d6dc, 22px 0 #d6d6dc; margin-right: 22px; }
+.page .url code { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: #fff; font-size: 11.5px; }
+.page .thumb { width: calc(100% + 24px); max-width: none; margin: 10px -12px 0; aspect-ratio: 2 / 1; object-fit: cover; object-position: top left; border-block: 1px solid var(--line); background: #fff; }
+.page .title { margin-top: 10px; font-size: 14.5px; line-height: 1.3; font-weight: 600; color: var(--ink); }
+.page .kind { margin-top: 3px; font-size: 12.5px; color: var(--muted); }
+.verdict { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; }
+.verdict::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.v-strong { background: #e8f7ee; color: #15803d; } .v-partial, .v-fair { background: #fff4e5; color: #b45309; }
+.v-weak, .v-mismatch { background: #fdecec; color: #c2410c; } .v-stale { background: #f1f1f3; color: #52525b; }
+.why p:not(.note) { margin-top: 10px; font-size: 14px; line-height: 1.55; }
+@container match (max-width: 879px) {
+  .m-row { grid-template-columns: 180px 48px minmax(0, 1fr); row-gap: 14px; align-items: start; }
+  .m-row > :first-child { grid-row: span 2; } .m-row .arrow { align-self: center; } .m-row .page, .m-row .why { grid-column: 3; }
+}
+@container match (max-width: 599px) {
+  .m-row { grid-template-columns: minmax(0, .85fr) 30px minmax(0, 1.15fr); padding: 14px; column-gap: 6px; }
+  .m-row > :first-child { grid-row: auto; } .m-row .post .ph, .m-row .post .tx, .m-row .post .pb { display: none; }
+  .m-row .why { grid-column: 1 / -1; }
+}
+
+/* ---------------------------------------------------------------- the flow, screen by screen, on phones */
+.flow { container: flow / inline-size; padding: 24px 28px 30px; border: 1px solid var(--line); border-radius: 24px; background: radial-gradient(90% 55% at 50% 0%, color-mix(in srgb, var(--c) 7%, #fff), #fff 72%); box-shadow: var(--shadow); }
+.flow .sub { margin-bottom: 22px; font: 500 12px/1.45 var(--mono); letter-spacing: .02em; text-transform: uppercase; color: color-mix(in srgb, var(--c) 72%, #55555d); }
+.steps { --pw: min(250px, calc((100cqw - (var(--n, 3) - 1) * 132px) / var(--n, 3))); display: flex; justify-content: center; align-items: flex-start; }
+.step { flex: 0 0 var(--pw); width: var(--pw); display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.step-n { display: flex; align-items: center; gap: 9px; height: 26px; font-size: 15px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; }
+.step-n span { display: inline-grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--c); color: #fff; font-size: 12.5px; }
+.step .fact { font-size: 14.5px; line-height: 1.5; }
+.step .url { font: 500 11px var(--mono); color: var(--muted); }
+.step .then { display: none; font-size: 13px; font-weight: 600; color: var(--c); }
+.tap { flex: 0 0 132px; display: grid; justify-items: center; gap: 10px; margin-top: calc(40px + var(--pw) * 1.0185 - 34px); padding: 0 12px; }
+.tap span { padding: 6px 11px; border: 1px solid var(--line-2); border-radius: 12px; background: #fff; box-shadow: 0 8px 18px -12px rgb(16 16 20 / .25); font-size: 12px; font-weight: 600; text-align: center; }
+.tap i { position: relative; width: 100%; height: 2px; background: repeating-linear-gradient(90deg, var(--c) 0 6px, transparent 6px 11px); }
+.tap i::after { content: ""; position: absolute; right: 0; top: 50%; width: 8px; height: 8px; border-top: 2px solid var(--c); border-right: 2px solid var(--c); translate: -1px -50%; rotate: 45deg; }
+@container flow (max-width: 759px) {
+  .steps { --pw: min(236px, 66cqw); justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 14px; scrollbar-width: none; }
+  .step { scroll-snap-align: start; } .tap { flex: 0 0 40px; padding: 0 8px; } .tap span { display: none; } .step .then { display: block; }
+}
+/* a phone: rounded body, a screen, an island */
+.phone { position: relative; width: 100%; aspect-ratio: 433 / 882; border-radius: 16% / 7.9%; background: #0d0d0f; border: 3px solid #3a3a40; box-shadow: 0 34px 50px -30px rgb(16 16 20 / .55); }
+.phone .screen { position: absolute; inset: 1.7% 3.4%; border-radius: 13% / 6.3%; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
+.phone .island { position: absolute; left: 35.5%; top: 3.1%; width: 29%; height: 3.6%; border-radius: 99px; background: #000; }
+.phone .status { flex: none; height: 6.2%; display: flex; align-items: center; justify-content: space-between; padding: 1.4% 9% 0 12%; font-weight: 650; font-size: 12px; color: #000; }
+.phone .shot { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.phone .shot > div { position: relative; }
+.phone .shot img { width: 100%; }
+.phone .feed { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; background: #f0f2f5; overflow: hidden; }
+.phone .feed .post { border: 0; border-radius: 0; }
+.phone .feed .post .tx { font-size: 11px; }
+/* pen marks on a picture: a .spot positioned in % of the picture */
+.spot { position: absolute; display: block; }
+
+/* ---------------------------------------------------------------- screenshot with marks */
+.shot-fig { position: relative; }
+.shot-fig .frame { position: relative; border: 1px solid var(--line-2); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); }
+.shot-fig .chrome { display: flex; align-items: center; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--line-2); background: var(--soft); }
+.shot-fig .chrome i { width: 9px; height: 9px; border-radius: 50%; background: #dcdce1; }
+.shot-fig .chrome code { margin-left: 10px; border: 0; background: #fff; }
+.shot-fig .pic { position: relative; }
+.shot-fig .pic img { width: 100%; }
+
+/* ---------------------------------------------------------------- tracking: events → tag manager → platforms */
+.trk { display: grid; justify-items: center; gap: 60px; padding: 30px 26px; border: 1px solid var(--line); border-radius: 22px; background: #fff; box-shadow: var(--shadow); position: relative; }
+.trk > svg.wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.evs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; width: 100%; position: relative; z-index: 1; }
+.ev { display: grid; gap: 4px; padding: 14px 16px; border: 1px solid var(--line-2); border-radius: 14px; background: #fff; }
+.ev b { font-size: 16px; } .ev small { font: 500 12px var(--mono); color: var(--faint); }
+.ev.hi { border-color: var(--c); background: color-mix(in srgb, var(--c) 7%, #fff); } .ev.hi small { color: var(--c); }
+.gate { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-radius: 16px; background: #111; color: #fff; }
+.gate img { width: 26px; height: 26px; } .gate b { display: block; color: #fff; } .gate small { color: rgb(255 255 255 / .7); font-size: 13px; }
+.plats { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; width: 100%; }
+.plats span { flex: 0 0 96px; display: grid; justify-items: center; gap: 8px; padding: 14px 6px 10px; border: 1px solid var(--line-2); border-radius: 14px; background: #fff; font-size: 12px; color: var(--muted); text-align: center; }
+.plats img { width: 28px; height: 28px; }
+
+/* ---------------------------------------------------------------- lists, chips, tables, playbook */
+.check { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.check li { position: relative; padding: 14px 16px 14px 48px; border: 1px solid var(--line); border-radius: 14px; background: #fff; font-size: 15px; line-height: 1.45; }
+.check li::before { content: "✓"; position: absolute; left: 14px; top: 13px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--green); color: #fff; font-size: 13px; font-weight: 700; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips span { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border: 1px solid var(--line-2); border-radius: 999px; background: #fff; font-size: 13.5px; }
+details.fold { border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+details.fold summary { cursor: pointer; padding: 14px 18px; font-weight: 600; }
+details.fold .scroll { overflow-x: auto; border-top: 1px solid var(--line); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 10px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { font: 500 12px var(--mono); color: var(--faint); text-transform: uppercase; letter-spacing: .03em; }
+.play { display: grid; gap: 14px; }
+.play li { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; padding: 22px 24px; border: 1px solid var(--line); border-radius: 18px; background: #fff; box-shadow: var(--shadow); }
+.play li > div > b:first-child { display: block; margin-bottom: 6px; font: 500 11.5px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--faint); }
+.play li p { font-size: 15px; line-height: 1.55; }
+.play li .go { color: var(--c); font-weight: 600; }
+@media (max-width: 760px) { .play li { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------------------------------------------------------------- lines over time */
+.trend .plot { height: 220px; border-bottom: 1px solid var(--line-2); background: linear-gradient(var(--line), var(--line)) 0 25% / 100% 1px no-repeat, linear-gradient(var(--line), var(--line)) 0 50% / 100% 1px no-repeat, linear-gradient(var(--line), var(--line)) 0 75% / 100% 1px no-repeat; }
+.trend svg { width: 100%; height: 100%; overflow: visible; }
+.trend path { fill: none; stroke-width: 2.75; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.trend .axis { display: flex; justify-content: space-between; margin-top: 8px; font: 500 12px var(--mono); color: var(--faint); }
+.trend .key { margin: 16px 0 0; font-size: 14px; color: var(--text); }
+.trend .key i { width: 18px; height: 3px; border-radius: 2px; vertical-align: middle; }
+.trend .key b { margin-left: 8px; font: 600 13px var(--mono); color: var(--k); }
+
+/* ---------------------------------------------------------------- the words they repeat */
+.words { container-type: inline-size; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; }
+.words span { font-size: min(var(--fs), 11cqw); font-weight: 650; line-height: 1.15; letter-spacing: -0.035em; white-space: nowrap; color: var(--wc, #3f3f46); }
+.words small { margin-left: 5px; font: 500 12px var(--mono); letter-spacing: 0; color: var(--faint); }
+
+/* ---------------------------------------------------------------- plans */
+.plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+.plan { display: grid; align-content: start; gap: 8px; padding: 22px 20px; border: 1px solid var(--line); border-radius: 18px; background: #fff; box-shadow: var(--shadow); }
+.plan.pop { border-color: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 16%, transparent), var(--shadow); }
+.plan .badge { justify-self: start; padding: 2px 10px; border-radius: 999px; background: var(--c); color: #fff; font-size: 12px; font-weight: 600; }
+.plan > b { font-size: 17px; }
+.plan .price { font-size: 34px; font-weight: 650; letter-spacing: -0.04em; color: var(--ink); }
+.plan .price small { font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+.plan ul { display: grid; gap: 6px; margin-top: 4px; font-size: 14px; color: var(--muted); }
+.plan li::before { content: "✓ "; color: var(--green); font-weight: 700; }
+
+/* ---------------------------------------------------------------- tools by layer */
+.layers { border: 1px solid var(--line); border-radius: 18px; background: #fff; box-shadow: var(--shadow); }
+.layer { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; align-items: center; padding: 14px 20px; border-top: 1px solid var(--line); }
+.layer:first-child { border-top: 0; }
+.layer > b { font-size: 14.5px; }
+.layer.none > b { color: var(--muted); }
+.layer.none .chips span { border-style: dashed; color: var(--muted); background: none; }
+@media (max-width: 640px) { .layer { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
+.chips img { width: 16px; height: 16px; }
+
+/* ---------------------------------------------------------------- a picture that didn't load */
+.missing { display: grid; place-items: center; width: 100%; min-height: 90px; aspect-ratio: var(--ratio, 16 / 10); padding: 12px; border: 1.5px dashed #c9c9cf; border-radius: 10px; background: repeating-linear-gradient(45deg, #fafafa 0 10px, #f3f3f5 10px 20px); font: 500 11.5px/1.4 var(--mono); color: var(--faint); text-align: center; word-break: break-all; }
+img[data-missing] { visibility: hidden; }
+
+/* ---------------------------------------------------------------- the end */
+.end { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 32px; margin-top: 140px; padding-top: 30px; border-top: 1px solid var(--line); }
+.end .sources p { margin-bottom: 10px; font-size: 14.5px; line-height: 1.5; } .end ul li { margin-bottom: 8px; font-size: 14.5px; line-height: 1.55; color: var(--muted); }
+@media (max-width: 800px) { .end { grid-template-columns: minmax(0, 1fr); } }
+.made { margin: 110px 0 0; padding: 64px 0 72px; background: #ffe94d; }
+.made .wrap { display: grid; gap: 14px; }
+.made p:first-child { font-size: clamp(30px, 4vw, 48px); font-weight: 650; letter-spacing: -0.04em; line-height: 1.02; color: var(--ink); }
+.made p { font-size: 17px; line-height: 1.5; color: #27272a; max-width: 720px; }
+.made a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------------------------------------------------------------- motion: gentle, and off for people who ask */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal { opacity: 0; translate: 0 14px; transition: opacity .6s ease, translate .75s cubic-bezier(.2, .7, .2, 1); }
+  .reveal.in { opacity: 1; translate: none; }
+}
+/* under automation (Playwright and friends) or with ?static, everything shows at once, so full-page screenshots work */
+.static .reveal { opacity: 1; translate: none; transition: none; }
+@media print { .reveal { opacity: 1 !important; translate: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="crumbs"><a href="https://github.com/nikzechner/rere">RERE</a> / reverse engineer revenue engines</p>
+    <div class="who">
+      <!-- the company's icon: https://www.google.com/s2/favicons?domain=<domain>&sz=128 or https://cdn.simpleicons.org/<slug> -->
+      <img src="https://www.google.com/s2/favicons?domain=example.com&sz=128" alt="">
+      <p><b>Acme</b><span>acme.com · marketing teardown</span></p>
+    </div>
+    <h1>How Acme gets its <span class="pen" data-pen="underline">customers</span></h1>
+    <p class="intro">We took acme.com apart: its 12,400 pages, its ads, everything it tracks and how it shows up in AI answers. Here's what's going on, in plain words.</p>
+    <p class="byline"><span>7 Dec 2026</span><span class="sep">·</span><span>13 chapters</span><span class="sep">·</span><span>every number with its source</span></p>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+  <!-- ============================================================ 01 · the big picture opens the page -->
+  <section class="ch lead" id="grow" style="--c: var(--teal)">
+    <p class="kicker"><b>01</b><i></i>The big picture</p>
+    <h2>Here's how Acme grows</h2>
+    <p class="lede">Five things pull people in, and they all lead to the same place: a free sign-up.</p>
+    <div class="blocks">
+      <div class="noted reveal">
+        <p class="note">all roads lead here</p>
+        <figure class="grow-host">
+          <div class="grow">
+            <svg class="wires" aria-hidden="true"></svg>
+            <ol class="grow-in">
+              <!-- one row per way in: its number, a few logos, the chapter that digs in. data-wire draws its line to the hub -->
+              <li style="--c: var(--orange)" data-wire="#hub1"><a href="#pages"><span class="logos"><img src="https://www.google.com/s2/favicons?domain=slack.com&amp;sz=64" alt=""><img src="https://cdn.simpleicons.org/googlesheets" alt=""><img src="https://cdn.simpleicons.org/hubspot" alt=""></span><span class="t"><b><em>2,000+</em> app partners</b><small>link to their own Acme pages</small></span></a></li>
+              <li style="--c: var(--blue)" data-wire="#hub1"><a href="#google"><span class="logos"><img src="https://cdn.simpleicons.org/google" alt=""></span><span class="t"><b><em>940</em> blog posts</b><small>win broad searches and Google's AI answers</small></span></a></li>
+              <li style="--c: var(--violet)" data-wire="#hub1"><a href="#ai"><span class="logos"><img src="https://cdn.simpleicons.org/claude" alt=""><img src="https://www.google.com/s2/favicons?domain=openai.com&amp;sz=64" alt=""></span><span class="t"><b>AI assistants</b><small>an MCP server, llms.txt, prompts to copy</small></span></a></li>
+              <li style="--c: var(--green)" data-wire="#hub1"><a href="#ads"><span class="logos"><img src="https://cdn.simpleicons.org/googleads" alt=""><img src="https://cdn.simpleicons.org/meta" alt=""></span><span class="t"><b><em>6</em> ad platforms</b><small>about $90K a month on Google and Meta (estimate)</small></span></a></li>
+            </ol>
+            <span class="grow-hub" id="hub1" data-wire="#goal1" data-wire-width="4"></span>
+            <div class="grow-goal" id="goal1">
+              <p class="head"><b>Free sign-up</b><code>acme.com/signup</code></p>
+              <!-- a real screenshot of their sign-up form (crop the form from the sign-up page) -->
+              <img src="img/signup-form.webp" alt="Acme's sign-up form" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'missing',textContent:'img/signup-form.webp'}))">
+              <p class="facts"><span>No card</span><span>Google or email</span></p>
+            </div>
+          </div>
+        </figure>
+      </div>
+      <p class="caption">Partners and the blog bring search traffic. AI assistants and ads bring the rest. Everyone ends up at the same free sign-up.</p>
+      <div class="sowhat"><p class="note">so what</p><p>Acme is betting that AI assistants become the new app store, with Acme as the plumbing they call.</p></div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ============================================================ the short version + chapters -->
+<div class="wrap">
+  <section class="overview">
+    <h2 class="label">The short version</h2>
+    <ol class="short">
+      <li><span><b>Search is the engine.</b> About 12,400 pages, 91% of them made from templates.</span></li>
+      <li><span><b>Google sends more people to fewer pages.</b> Clicks are up 27% in a year while their keywords fell 21%.</span></li>
+      <li><span><b>The ads sell pains; the homepage sells AI.</b> 71% of Meta ad clicks land on a page about something else.</span></li>
+      <li><span><b>Three pictures do most of the work.</b> Their six strongest ads re-use the same three creatives.</span></li>
+      <li><span><b>The ads learn from real use.</b> Six ad platforms hear who signs up, who activates and who pays.</span></li>
+    </ol>
+    <h2 class="label">Chapters</h2>
+    <nav class="toc">
+      <a href="#grow" style="--c: var(--teal)"><span>01</span>How they grow</a>
+      <a href="#home" style="--c: var(--indigo)"><span>02</span>What their homepage says</a>
+      <a href="#pages" style="--c: var(--orange)"><span>03</span>How many pages they have</a>
+      <a href="#google" style="--c: var(--blue)"><span>04</span>How they rank on Google</a>
+      <a href="#ai" style="--c: var(--violet)"><span>05</span>How they rank on AI</a>
+      <a href="#ads" style="--c: var(--green)"><span>06</span>Their best ads</a>
+      <a href="#landing" style="--c: var(--amber)"><span>07</span>Where their ads land</a>
+      <a href="#flow" style="--c: var(--rose)"><span>08</span>Their best flow</a>
+      <a href="#tracking" style="--c: var(--sky)"><span>09</span>How they track everything</a>
+      <a href="#stack" style="--c: var(--pink)"><span>10</span>Every tool on their site</a>
+      <a href="#pricing" style="--c: var(--lime)"><span>11</span>How they get you to pay</a>
+      <a href="#blog" style="--c: var(--blue)"><span>12</span>Where their blog sends readers</a>
+      <a href="#beat" style="--c: var(--slate)"><span>13</span>How to beat them</a>
+    </nav>
+  </section>
+
+  <!-- ============================================================ screenshot with pen marks + checklist -->
+  <section class="ch" id="home" style="--c: var(--indigo)">
+    <p class="kicker"><b>02</b><i></i>The front door</p>
+    <h2>Here's what their homepage says</h2>
+    <p class="lede">The first screen talks to people who build with AI, not to the busy teams their ads talk to.</p>
+    <div class="blocks">
+      <figure class="shot-fig reveal">
+        <div class="frame">
+          <p class="chrome"><i></i><i></i><i></i><code>acme.com</code></p>
+          <!-- a desktop screenshot: 1440 × 900 at 2×, cookie banner hidden. Each .spot marks something on it, placed in % of the picture -->
+          <div class="pic"><img src="img/home.webp" alt="Acme's homepage, first screen"><i class="spot" data-pen="underline" style="left: 8%; top: 31%; width: 46%; height: 7%"></i></div>
+        </div>
+        <figcaption class="caption">"Build automations with your AI agent." Two buttons: <b>Start free with email</b> and <b>Start free with Google</b>.</figcaption>
+      </figure>
+      <ul class="check reveal">
+        <li><b>SOC 2 Type II</b> badge</li>
+        <li>A "trusted by 50,000 teams" logo band</li>
+        <li><b>4.7 stars</b> from 1,200 reviews on G2</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================================================ big numbers + waffle -->
+  <section class="ch" id="pages" style="--c: var(--orange)">
+    <p class="kicker"><b>03</b><i></i>The page machine</p>
+    <h2>Here's how many pages they have</h2>
+    <p class="lede">Almost every Acme page is a template filled in with app names. People write only a thin slice of the site.</p>
+    <div class="blocks">
+      <div class="stats reveal">
+        <div class="stat"><span class="num">12,400</span><p>pages in Acme's sitemaps</p><small>counted on 7 Dec 2026</small></div>
+        <div class="stat"><span class="num"><span class="pen" data-pen="circle">91%</span></span><p>made from templates</p></div>
+        <div class="stat"><span class="num">940</span><p>blog articles</p></div>
+      </div>
+      <div class="noted reveal">
+        <p class="note">just one square</p>
+        <div class="card">
+          <!-- shares in percent; "hi" takes the chapter color. Squares are rounded to add up to exactly 100. -->
+          <div class="waffle" data-parts='[{"label":"Integration pages","value":"7,100","share":57.3},{"label":"Template pages","value":"4,180","share":33.7},{"label":"App directory","value":"180","share":1.5},{"label":"Blog articles","value":"940","share":7.5,"hi":true}]'></div>
+          <p class="src">Source: Acme's sitemaps, counted on 7 Dec 2026</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ lines over time + chips -->
+  <section class="ch" id="google" style="--c: var(--blue)">
+    <p class="kicker"><b>04</b><i></i>Google</p>
+    <h2>Here's how they rank on Google</h2>
+    <p class="lede">They rank for fewer searches than a year ago, and get more clicks from them.</p>
+    <div class="blocks">
+      <div class="card reveal">
+        <p class="h3">Clicks went up while keywords went down</p>
+        <!-- one value per month, oldest first. Different units? Index each series to 100 at the start. "hi" takes the chapter color.
+             The JSON sits in single quotes: write an apostrophe as &#39; -->
+        <div class="trend" data-labels='["Dec 2025","Jun 2026","Nov 2026"]' data-series='[{"label":"Organic clicks a month","values":[100,103,108,104,111,115,113,118,121,119,124,127],"hi":true},{"label":"Keywords they rank for","values":[100,98,95,93,90,88,86,85,83,82,80,79]}]'></div>
+        <p class="src">Source: SpyFu, US, indexed to 100 in Dec 2025 <span class="est">Estimate</span></p>
+      </div>
+      <div class="card reveal">
+        <p class="h3">The searches that send the most people</p>
+        <p class="chips"><span>acme</span><span>automate invoices</span><span>docs to sheets</span><span>ai agents for ops</span><span>acme login</span></p>
+        <p class="src">Source: Serpstat, US <span class="est">Estimate</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ N of M -->
+  <section class="ch" id="ai" style="--c: var(--violet)">
+    <p class="kicker"><b>05</b><i></i>AI search</p>
+    <h2>Here's how they rank on AI</h2>
+    <p class="lede">Google's AI answer links to Acme on most of its biggest searches.</p>
+    <div class="blocks">
+      <div class="card reveal">
+        <p class="h3">Google's AI answer links to Acme on <span class="pen" data-pen="underline">24 of its 40</span> biggest searches.</p>
+        <!-- data-logo: a white logo for the hit squares (https://cdn.simpleicons.org/<slug>/white) -->
+        <div class="dots" data-total="40" data-hit="24" data-logo="" data-hit-label="AI answer links to Acme" data-miss-label="AI answer, no Acme link"></div>
+        <p class="src">Source: Serpstat, US <span class="est">Estimate</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ before → after, bars, the ad wall -->
+  <section class="ch" id="ads" style="--c: var(--green)">
+    <p class="kicker"><b>06</b><i></i>Their best ads</p>
+    <h2>Here are their best ads</h2>
+    <p class="lede">The strongest ads, ranked: one bold line on a dark card, and the same few pictures again and again.</p>
+    <div class="blocks">
+      <div class="card reveal">
+        <p class="h3">Google Ads: four times the keywords for half the money</p>
+        <div class="compare">
+          <p class="cmp-key"><span><i></i>Dec 2025</span><span><i class="after"></i>Nov 2026</span></p>
+          <!-- --w: each bar's length as a share of the bigger of the two -->
+          <div class="cmp"><p class="top"><b>Keywords bought</b><em>4.2×</em></p><p class="b" style="--w: 23.7%">1,280</p><p class="b after" style="--w: 100%">5,400</p></div>
+          <div class="cmp"><p class="top"><b>Budget a month</b><em>−51%</em></p><p class="b" style="--w: 100%">$64K</p><p class="b after" style="--w: 49%">$31K</p></div>
+        </div>
+        <p class="src">Source: SpyFu, US <span class="est">Estimate</span></p>
+      </div>
+
+      <figure class="adwall reveal">
+        <ol class="ads">
+          <!-- one card per ad, ranked. --g: one color per picture, so reused pictures share a color. Always the real creative, and a link to the ad library. -->
+          <li class="ad" style="--g: var(--blue)">
+            <p class="top"><span class="rank">#1</span><b>Meta ad</b><span class="since">since 19 Nov 2026</span></p>
+            <div class="post">
+              <p class="ph"><img src="https://www.google.com/s2/favicons?domain=example.com&sz=64" alt=""><span><b>Acme</b><small>Sponsored</small></span><span class="dots">···</span></p>
+              <p class="tx">✅ New lead<br>✅ Team notified<br>✅ Sheet updated</p>
+              <div class="media" style="--ratio: 4 / 5"><img src="img/ads/1.webp" alt="Acme's ad #1"></div>
+              <p class="pb"><span><small>ACME.COM</small><b>Get started free</b></span><span class="cta">Sign up</span></p>
+            </div>
+            <p class="angle"><span>Use case</span><span class="aud">for people who do the work</span></p>
+            <p class="about">A checklist post and one line on the picture.</p>
+            <p class="note inline">old app count</p>
+            <p class="library"><a href="https://www.facebook.com/ads/library/?id=000000000000000">See it in the Meta Ad Library ↗</a></p>
+          </li>
+          <li class="ad" style="--g: var(--rose)">
+            <p class="top"><span class="rank">#2</span><b>Meta ad</b><span class="since">since 26 Oct 2026</span></p>
+            <div class="post">
+              <p class="ph"><img src="https://www.google.com/s2/favicons?domain=example.com&sz=64" alt=""><span><b>Acme</b><small>Sponsored</small></span><span class="dots">···</span></p>
+              <div class="media"><img src="img/ads/2.webp" alt="Acme's ad #2"></div>
+              <p class="pb"><span><small>ACME.COM</small><b>Get started free</b></span><span class="cta">Sign up</span></p>
+            </div>
+            <p class="same">Same picture as #5</p>
+            <p class="angle"><span>Pain, then relief</span><span class="aud">for busy teams</span></p>
+            <p class="about">"Drowning in docs?" on the picture. Remade 11 times.</p>
+            <p class="library"><a href="https://www.facebook.com/ads/library/?id=000000000000000">See it in the Meta Ad Library ↗</a></p>
+          </li>
+          <li class="ad" style="--g: var(--amber)">
+            <p class="top"><span class="rank">#3</span><b>Video ad</b><span class="since">since 4 Aug 2026</span></p>
+            <div class="post">
+              <p class="ph"><img src="https://www.google.com/s2/favicons?domain=example.com&sz=64" alt=""><span><b>Acme</b><small>Sponsored</small></span><span class="dots">···</span></p>
+              <!-- a video: the real file, under 3 MB, with a poster frame -->
+              <div class="media" style="--ratio: 9 / 16"><video src="img/ads/3.mp4" poster="img/ads/3-poster.webp" controls playsinline preload="none"></video></div>
+              <p class="pb"><span><small>ACME.COM</small><b>Watch the demo</b></span><span class="cta">Sign up</span></p>
+            </div>
+            <p class="angle"><span>Creator video</span><span class="aud">for growth marketers</span></p>
+            <p class="about">A partner films their favorite workflow; it runs as an Acme ad.</p>
+            <p class="library"><a href="https://www.facebook.com/ads/library/?id=000000000000000">See it in the Meta Ad Library ↗</a></p>
+          </li>
+        </ol>
+        <p class="src">Source: the ranking provider and the ad library, US <span class="est">Estimate</span></p>
+      </figure>
+
+      <div class="card reveal">
+        <p class="h3">The words their ads use most</p>
+        <!-- [word, how many ads use it], most used first -->
+        <p class="words" data-words='[["start free",42],["workflows",31],["AI",27],["no code",19],["in minutes",14],["your team",11],["docs",9],["invoices",6]]'></p>
+        <p class="src">Source: the text of 120 active Meta ads</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ ad → page -->
+  <section class="ch" id="landing" style="--c: var(--amber)">
+    <p class="kicker"><b>07</b><i></i>Ads → landing pages</p>
+    <h2>Here's where their ads land</h2>
+    <p class="lede">Ads on six platforms, but just 14 landing pages. Most Meta ad clicks go straight to the homepage.</p>
+    <div class="blocks">
+      <div class="card reveal">
+        <p class="h3">Where Meta ad clicks land (share of ad traffic)</p>
+        <div class="bars">
+          <div class="bar hi"><span>acme.com/ (homepage)</span><span class="track"><span class="fill" style="--w: 71%"></span></span><b>71%</b></div>
+          <div class="bar"><span>/l/lead-quality</span><span class="track"><span class="fill" style="--w: 18%"></span></span><b>18%</b></div>
+          <div class="bar"><span>/how-it-works</span><span class="track"><span class="fill" style="--w: 6%"></span></span><b>6%</b></div>
+        </div>
+        <p class="src">Source: Upspring <span class="est">Estimate</span></p>
+      </div>
+      <div class="match reveal">
+        <article class="m-row">
+          <div class="post">
+            <p class="ph"><img src="https://www.google.com/s2/favicons?domain=example.com&sz=64" alt=""><span><b>Acme</b><small>Sponsored</small></span><span class="dots">···</span></p>
+            <div class="media"><img src="img/ads/2.webp" alt="Acme's ad: Drowning in docs?"></div>
+            <p class="pb"><span><b>Get started free</b></span></p>
+          </div>
+          <svg class="arrow" viewBox="0 0 76 48" width="56" height="36" aria-hidden="true"><path d="M6 30 Q38 10 70 26 M58 18 L70 26 L59 34"/></svg>
+          <div class="page">
+            <p class="url"><i></i><code>acme.com/</code></p>
+            <img class="thumb" src="img/home.webp" alt="">
+            <p class="title">Build automations with your AI agent.</p>
+            <p class="kind">Homepage</p>
+          </div>
+          <div class="why"><span class="verdict v-weak">Weak match</span><p>The ad is about piles of documents. The homepage is about AI agents and never mentions documents above the fold.</p><p class="note inline">not the same story</p></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ the flow on phones -->
+  <section class="ch" id="flow" style="--c: var(--rose)">
+    <p class="kicker"><b>08</b><i></i>Ad → sign-up</p>
+    <h2>Here's their best flow, from ad to sign-up</h2>
+    <p class="lede">Follow one tap from their strongest ad to a new account, on a phone.</p>
+    <div class="blocks">
+      <figure class="flow reveal">
+        <p class="sub">Their #2 ad → the homepage → sign-up: three screens</p>
+        <div class="steps" style="--n: 3">
+          <section class="step">
+            <p class="step-n"><span>1</span>The ad</p>
+            <div class="phone"><div class="screen"><p class="status"><b>9:41</b><span></span></p>
+              <div class="feed"><div class="post"><p class="ph"><img src="https://www.google.com/s2/favicons?domain=example.com&sz=64" alt=""><span><b>Acme</b><small>Sponsored</small></span><span class="dots">···</span></p><div class="media"><img src="img/ads/2.webp" alt=""></div><p class="pb"><span><b>Get started free</b></span><span class="cta">Sign up</span></p></div></div>
+            </div><i class="island"></i></div>
+            <p class="fact">Sells a <b>pain</b>: "Drowning in docs?"</p>
+            <p class="note inline">it says docs</p>
+            <p class="then">→ Taps "Sign up"</p>
+          </section>
+          <div class="tap" aria-hidden="true"><span>Taps "Sign up"</span><i></i></div>
+          <section class="step">
+            <p class="step-n"><span>2</span>The page it lands on</p>
+            <!-- phone screenshots: 390 × 844 viewport at 3×, banner hidden. .spot boxes mark things on the picture, in % of it -->
+            <div class="phone"><div class="screen"><p class="status"><b>9:41</b><span></span></p>
+              <div class="shot"><div><img src="img/phone-home.webp" alt="Acme's homepage on a phone"><i class="spot" data-pen="circle" style="left: 49%; top: 22%; width: 38%; height: 4.4%"></i></div></div>
+            </div><i class="island"></i></div>
+            <p class="url">acme.com</p>
+            <p class="fact">The homepage gets <b>71%</b> of Meta ad clicks. It talks about AI agents, not documents.</p>
+            <p class="note inline">now it says AI</p>
+            <p class="then">→ Taps "Start free with email"</p>
+          </section>
+          <div class="tap" aria-hidden="true"><span>Taps "Start free with email"</span><i></i></div>
+          <section class="step">
+            <p class="step-n"><span>3</span>Sign up</p>
+            <div class="phone"><div class="screen"><p class="status"><b>9:41</b><span></span></p>
+              <div class="shot"><div><img src="img/phone-signup.webp" alt="Acme's sign-up on a phone"><i class="spot" data-pen="box" style="left: 4.5%; top: 29.6%; width: 91%; height: 30.4%"></i></div></div>
+            </div><i class="island"></i></div>
+            <p class="url">acme.com/signup</p>
+            <p class="fact">Google, or a work email and your name. No card.</p>
+          </section>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============================================================ tracking -->
+  <section class="ch" id="tracking" style="--c: var(--sky)">
+    <p class="kicker"><b>09</b><i></i>Tracking</p>
+    <h2>Here's how they track everything</h2>
+    <p class="lede">Once a visitor accepts cookies, six ad platforms hear who signs up, who activates and who pays.</p>
+    <div class="blocks">
+      <div class="noted reveal">
+        <p class="note">only after you accept</p>
+        <div class="trk">
+          <svg class="wires" aria-hidden="true"></svg>
+          <div class="evs">
+            <p class="ev" data-wire="#gate1" data-wire-side="v"><b>Signs up</b><small>→ 6 platforms</small></p>
+            <p class="ev hi" data-wire="#gate1" data-wire-side="v"><b>Activates</b><small>→ 5 platforms</small></p>
+            <p class="ev" data-wire="#gate1" data-wire-side="v"><b>Pays</b><small>→ 6 platforms</small></p>
+          </div>
+          <p class="gate" id="gate1" data-wire="#plats1" data-wire-side="v" data-wire-width="4"><img src="https://cdn.simpleicons.org/googletagmanager" alt=""><span><b>Google Tag Manager</b><small>only after the visitor accepts cookies</small></span></p>
+          <div class="plats" id="plats1">
+            <span><img src="https://cdn.simpleicons.org/googleads" alt="">Google Ads</span>
+            <span><img src="https://cdn.simpleicons.org/meta" alt="">Meta</span>
+            <span><img src="https://www.google.com/s2/favicons?domain=linkedin.com&amp;sz=64" alt="">LinkedIn</span>
+            <span><img src="https://cdn.simpleicons.org/reddit" alt="">Reddit</span>
+            <span><img src="https://cdn.simpleicons.org/tiktok" alt="">TikTok</span>
+            <span><img src="https://www.google.com/s2/favicons?domain=openai.com&amp;sz=64" alt="">OpenAI</span>
+          </div>
+        </div>
+      </div>
+      <p class="chips"><span>A tag per funnel stage</span><span>Fake page views as audience pixels</span><span>Conversion values sent with every sign-up</span></p>
+      <details class="fold">
+        <summary>Every tag we found</summary>
+        <div class="scroll"><table><thead><tr><th>Tag</th><th>Platform</th><th>Fires on</th></tr></thead><tbody><tr><td>Sign-up conversion</td><td>Google Ads</td><td>enter_onboarding</td></tr></tbody></table></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ============================================================ tools by layer -->
+  <section class="ch" id="stack" style="--c: var(--pink)">
+    <p class="kicker"><b>10</b><i></i>The stack</p>
+    <h2>Here's every tool on their site</h2>
+    <p class="lede">Eleven tools in four layers. No chat widget and no A/B testing tool.</p>
+    <div class="blocks">
+      <div class="layers reveal">
+        <div class="layer"><b>Ads</b><p class="chips"><span><img src="https://cdn.simpleicons.org/googleads" alt="">Google Ads</span><span><img src="https://cdn.simpleicons.org/meta" alt="">Meta</span><span><img src="https://cdn.simpleicons.org/reddit" alt="">Reddit</span><span><img src="https://cdn.simpleicons.org/tiktok" alt="">TikTok</span></p></div>
+        <div class="layer"><b>Analytics</b><p class="chips"><span><img src="https://cdn.simpleicons.org/googleanalytics" alt="">Google Analytics</span><span><img src="https://www.google.com/s2/favicons?domain=amplitude.com&amp;sz=64" alt="">Amplitude</span><span><img src="https://cdn.simpleicons.org/hotjar" alt="">Hotjar</span></p></div>
+        <div class="layer"><b>Tags and consent</b><p class="chips"><span><img src="https://cdn.simpleicons.org/googletagmanager" alt="">Google Tag Manager</span><span>OneTrust</span></p></div>
+        <div class="layer"><b>Site</b><p class="chips"><span><img src="https://cdn.simpleicons.org/nextdotjs" alt="">Next.js</span><span><img src="https://cdn.simpleicons.org/vercel" alt="">Vercel</span></p></div>
+        <div class="layer none"><b>Not found</b><p class="chips"><span>Chat widget</span><span>A/B testing</span></p></div>
+      </div>
+      <p class="src">Source: Acme's tag manager container and page source, 7 Dec 2026</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ plans -->
+  <section class="ch" id="pricing" style="--c: var(--lime)">
+    <p class="kicker"><b>11</b><i></i>Pricing</p>
+    <h2>Here's how they get you to pay</h2>
+    <p class="lede">The free plan stops at 100 tasks a month, and the middle plan wears a "most popular" badge.</p>
+    <div class="blocks">
+      <!-- the plans as their pricing page shows them (monthly prices if that's what it shows first) -->
+      <div class="plans reveal">
+        <div class="plan"><b>Free</b><p class="price">$0<small> a month</small></p><ul><li>100 tasks a month</li><li>Two-step workflows</li></ul></div>
+        <div class="plan pop"><span class="badge">Most popular</span><b>Pro</b><p class="price">$29<small> a month</small></p><ul><li>2,000 tasks a month</li><li>Multi-step workflows</li><li>AI steps</li></ul></div>
+        <div class="plan"><b>Team</b><p class="price">$99<small> a month</small></p><ul><li>50,000 tasks a month</li><li>Shared workspace</li></ul></div>
+      </div>
+      <p class="src">Source: acme.com/pricing, 7 Dec 2026</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ stacked bars -->
+  <section class="ch" id="blog" style="--c: var(--blue)">
+    <p class="kicker"><b>12</b><i></i>Blog → product</p>
+    <h2>Here's where their blog sends readers</h2>
+    <p class="lede">Most links in a post lead to more posts. Only a few lead to the sign-up.</p>
+    <div class="blocks">
+      <div class="card reveal">
+        <p class="h3">Links in three popular posts</p>
+        <p class="key"><span><i style="--k: #3a3a40"></i>To other posts</span><span><i style="--k: #a1a1aa"></i>To product pages</span><span><i style="--k: var(--c)"></i>To the sign-up</span></p>
+        <div class="bars">
+          <!-- one .fill per part: --w is its share of the post's links, --seg its color -->
+          <div class="bar"><span>How to automate invoices</span><span class="track"><span class="fill" style="--w: 70%"></span><span class="fill" style="--w: 20%; --seg: #a1a1aa"></span><span class="fill" style="--w: 10%; --seg: var(--c)"></span></span><b>20 links</b></div>
+          <div class="bar"><span>The AI agents guide</span><span class="track"><span class="fill" style="--w: 55%"></span><span class="fill" style="--w: 35%; --seg: #a1a1aa"></span><span class="fill" style="--w: 10%; --seg: var(--c)"></span></span><b>31 links</b></div>
+          <div class="bar"><span>Docs to Sheets in 5 minutes</span><span class="track"><span class="fill" style="--w: 80%"></span><span class="fill" style="--w: 15%; --seg: #a1a1aa"></span><span class="fill" style="--w: 5%; --seg: var(--c)"></span></span><b>19 links</b></div>
+        </div>
+        <p class="src">Source: link counts from three posts, 7 Dec 2026</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ the playbook -->
+  <section class="ch" id="beat" style="--c: var(--slate)">
+    <p class="kicker"><b>13</b><i></i>Playbook</p>
+    <h2>Here's how you can beat them</h2>
+    <div class="blocks">
+      <ol class="play">
+        <li><div><b>The gap</b><p>71% of Meta ad clicks land on a homepage that tells another story.</p></div><div><b>Why it matters</b><p>People who clicked "drowning in docs" find AI agents, and leave.</p></div><div><b>The play</b><p class="go">One landing page per pain: repeat the ad's headline, show the workflow for that pain, put the sign-up on the page.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============================================================ sources and method -->
+  <section class="end">
+    <h2 class="label">How we did this</h2>
+    <div>
+      <div class="sources">
+        <p><b>Acme's site</b> pages, sitemaps and tag manager container, fetched on 7 Dec 2026.</p>
+        <p><b>SpyFu, Serpstat, Upspring</b> via treg.to: traffic, keyword, spend and ad estimates.</p>
+        <p><b>Meta Ad Library</b>: the ads' real pictures and text.</p>
+      </div>
+      <ul>
+        <li>Screenshots with the cookie banner hidden, never clicked. Nothing submitted, no sign-ups.</li>
+        <li>Third-party traffic, spend and click numbers are estimates, marked as such.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+</main>
+
+<!-- Keep this credit unless the user asks to remove it. -->
+<footer class="made">
+  <div class="wrap">
+    <p>Made with RERE.</p>
+    <p>Reverse engineer any company's revenue engine with one prompt: <a href="https://github.com/nikzechner/rere">github.com/nikzechner/rere</a></p>
+    <p>RERE is made by <a href="https://centipage.com/?utm_source=rere&amp;utm_medium=teardown&amp;utm_campaign=made_with_rere">Centipage</a>, where AI agents find what to improve on your website, make the change and wait for your OK before it goes live.</p>
+  </div>
+</footer>
+
+<script>
+/* RERE page script: pen marks, lines between things, waffles, dots, reveal. Plain JS, no build. */
+(() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const f = (n) => Math.round(n * 10) / 10;
+  const rng = (seed) => { let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; };
+  const hash = (t) => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return h >>> 0; };
+  const smooth = (p) => { let d = `M${f(p[0][0])} ${f(p[0][1])}`; for (let i = 0; i < p.length - 1; i++) { const a = p[i - 1] || p[i], b = p[i], c = p[i + 1], e = p[i + 2] || c; d += ` C${f(b[0] + (c[0] - a[0]) / 6)} ${f(b[1] + (c[1] - a[1]) / 6)} ${f(c[0] - (e[0] - b[0]) / 6)} ${f(c[1] - (e[1] - b[1]) / 6)} ${f(c[0])} ${f(c[1])}`; } return d; };
+  // hand-drawn marks, seeded so they look the same on every visit
+  const circle = (b, R, px, py) => { const cx = b.x + b.w / 2, cy = b.y + b.h / 2 + 1, rx = b.w / 2 + px, ry = b.h / 2 + py, st = 3.6 + R() * .3, sw = Math.PI * 2 + .5, p = []; for (let i = 0; i <= 18; i++) { const t = i / 18, a = st + sw * t, k = 1 + (R() - .5) * .05 + t * .06; p.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]); } return smooth(p); };
+  const underline = (x1, x2, y, R, amp) => { const p = []; for (let i = 0; i <= 6; i++) { const t = i / 6; p.push([x1 + (x2 - x1) * t + (R() - .5) * 4 * amp, y + Math.sin(t * Math.PI) * 2 * amp + (R() - .5) * 2 * amp - t * 2.5 * amp]); } return smooth(p); };
+  const strike = (x1, x2, y, R) => { const p = []; for (let i = 0; i <= 7; i++) { const t = i / 7; p.push([x1 - 5 + (x2 - x1 + 10) * t, y - t * 4 + (R() - .5) * 4]); } return smooth(p); };
+  const box = (b, R) => { const j = (n) => (R() - .5) * n, { x, y, w, h } = b, k = Math.max(4, Math.min(w, h) * .06); return smooth([[x + k * 1.6, y - k * .3 + j(k * .5)], [x + w * .5, y - k * .7 + j(k)], [x + w - k, y + j(k * .5)], [x + w + k * .4, y + k * 1.2], [x + w + k * .6 + j(k), y + h * .5], [x + w + j(k * .5), y + h - k], [x + w - k * 1.4, y + h + k * .5], [x + w * .5, y + h + k * .7 + j(k)], [x + k, y + h + j(k * .5)], [x - k * .4, y + h - k * 1.2], [x - k * .7 + j(k), y + h * .5], [x + j(k * .5), y + k * .6], [x + k * 2.6, y - k * .6]]); };
+  // on text the mark hugs the letters (about .78 of the font size); on a .spot it hugs the whole box
+  const mark = (kind, w, h, fs, seed, spot) => {
+    const R = rng(seed), gh = spot ? h : fs * .78, gy = spot ? 0 : (h - gh) / 2;
+    if (kind === "circle") return circle({ x: 0, y: gy, w, h: gh }, R, Math.max(8, fs * .32), Math.max(5, fs * .2));
+    if (kind === "strike") return strike(0, w, gy + gh * .55, R);
+    if (kind === "box") return box({ x: -4, y: gy - 3, w: w + 8, h: gh + 6 }, R);
+    return underline(-2, w + 3, gy + gh + Math.max(2, fs * .12), R, Math.max(.7, fs / 22));
+  };
+  function pen(el) {
+    const w = el.offsetWidth, h = el.offsetHeight; if (!w || !h) return;
+    const spot = el.classList.contains("spot");
+    const fs = spot ? Math.min(h / .78, 40) : parseFloat(getComputedStyle(el).fontSize) || 16, pad = Math.max(18, fs * .7);
+    let svg = el.querySelector(":scope > svg");
+    if (!svg) { svg = document.createElementNS(NS, "svg"); svg.setAttribute("aria-hidden", "true"); svg.append(document.createElementNS(NS, "path")); el.append(svg); }
+    Object.assign(svg.style, { left: -pad + "px", top: -pad + "px", position: "absolute", maxWidth: "none", overflow: "visible", pointerEvents: "none" });
+    svg.setAttribute("width", w + pad * 2); svg.setAttribute("height", h + pad * 2); svg.setAttribute("viewBox", `${-pad} ${-pad} ${w + pad * 2} ${h + pad * 2}`);
+    const p = svg.firstChild; p.setAttribute("d", mark(el.dataset.pen, w, h, fs, hash(el.textContent + el.getAttribute("style")), spot)); p.setAttribute("style", `fill:none;stroke:var(--pen);stroke-linecap:round;stroke-linejoin:round;stroke-width:${Math.max(1.8, Math.min(3.6, fs * .075))}`);
+  }
+  // lines between things: an element with data-wire="#target" gets a curve to it, drawn in the nearest svg.wires
+  function wires(root) {
+    const svg = root.querySelector(":scope > svg.wires"); if (!svg) return;
+    const R = root.getBoundingClientRect(); svg.innerHTML = "";
+    for (const a of root.querySelectorAll("[data-wire]")) {
+      const b = root.querySelector(a.dataset.wire); if (!b) continue;
+      const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(), v = a.dataset.wireSide === "v";
+      const p = v ? [ra.left + ra.width / 2 - R.left, ra.bottom - R.top] : [ra.right - R.left, ra.top + ra.height / 2 - R.top];
+      const q = v ? [rb.left + rb.width / 2 - R.left, rb.top - R.top] : [rb.left - R.left + (b.classList.contains("grow-hub") ? rb.width / 2 : 0), rb.top + rb.height / 2 - R.top];
+      const d = v ? `M${f(p[0])} ${f(p[1])} C${f(p[0])} ${f((p[1] + q[1]) / 2)} ${f(q[0])} ${f((p[1] + q[1]) / 2)} ${f(q[0])} ${f(q[1])}` : `M${f(p[0])} ${f(p[1])} C${f((p[0] + q[0]) / 2)} ${f(p[1])} ${f((p[0] + q[0]) / 2)} ${f(q[1])} ${f(q[0])} ${f(q[1])}`;
+      const path = document.createElementNS(NS, "path"); path.setAttribute("d", d);
+      path.setAttribute("style", `fill:none;stroke:${getComputedStyle(a).getPropertyValue("--c") || "var(--c)"};stroke-width:${a.dataset.wireWidth || 2.5};stroke-linecap:round;opacity:.75`);
+      svg.append(path);
+    }
+  }
+  // 100 squares from shares in percent, rounded so they add up to exactly 100
+  function waffle(el) {
+    const parts = JSON.parse(el.dataset.parts), shades = ["#27272a", "#52525b", "#a1a1aa", "#d4d4d8", "#e4e4e7", "#ececef"];
+    const total = parts.reduce((a, x) => a + x.share, 0) || 100; let s = 0;
+    const items = parts.map((x) => { const e = (x.share / total) * 100; return { ...x, color: x.hi ? "var(--c)" : shades[Math.min(s++, shades.length - 1)], n: Math.floor(e), r: e - Math.floor(e) }; });
+    let left = 100 - items.reduce((a, x) => a + x.n, 0); [...items].sort((a, b) => b.r - a.r).forEach((x) => { if (left > 0) { x.n++; left--; } });
+    el.innerHTML = `<div class="cells">${items.map((x) => `<i style="--cell:${x.color}"></i>`.repeat(x.n)).join("")}</div><ul class="legend">${items.map((x) => `<li${x.hi ? ' class="hi"' : ""}><i style="--cell:${x.color}"></i><span>${x.label}</span><em>${x.value ?? x.share + "%"}</em></li>`).join("")}</ul>`;
+  }
+  function dots(el) {
+    const n = +el.dataset.total, hit = +el.dataset.hit, logo = el.dataset.logo;
+    el.innerHTML = `<div class="dots-grid">${Array.from({ length: n }, (_, k) => (k < hit ? `<span class="on">${logo ? `<img src="${logo}" alt="">` : ""}</span>` : `<span class="off"></span>`)).join("")}</div><p class="dots-key"><span><i></i>${el.dataset.hitLabel || "yes"}</span><span><i class="off"></i>${el.dataset.missLabel || "no"}</span></p>`;
+  }
+  // lines over time: data-series = [{label, values, hi?, change?}], data-labels = a few dates spread along the bottom
+  function trend(el) {
+    const S = JSON.parse(el.dataset.series), X = JSON.parse(el.dataset.labels || "[]"), greys = ["#3f3f46", "#a1a1aa", "#d4d4d8"];
+    const all = S.flatMap((s) => s.values), lo = Math.min(...all), hi = Math.max(...all), m = (hi - lo) * .1 || 1;
+    const y = (v) => f(100 - ((v - lo + m) / (hi - lo + m * 2)) * 100);
+    let g = 0;
+    const L = S.map((s) => ({ ...s, k: s.hi ? "var(--c)" : greys[Math.min(g++, greys.length - 1)], d: s.values.map((v, i) => `${i ? "L" : "M"}${f((i / Math.max(1, s.values.length - 1)) * 100)} ${y(v)}`).join(" ") }));
+    const change = (s) => { if (s.change) return s.change; const p = Math.round(((s.values.at(-1) - s.values[0]) / Math.abs(s.values[0] || 1)) * 100); return (p > 0 ? "+" : p < 0 ? "−" : "") + Math.abs(p) + "%"; };
+    el.innerHTML = `<div class="plot"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${[...L].sort((a, b) => !!a.hi - !!b.hi).map((s) => `<path d="${s.d}" style="stroke:${s.k}"/>`).join("")}</svg></div><p class="axis">${X.map((x) => `<span>${x}</span>`).join("")}</p><ul class="key">${L.map((s) => `<li style="--k:${s.k}"><i></i>${s.label}<b>${change(s)}</b></li>`).join("")}</ul>`;
+  }
+  // the words they repeat: data-words = [[word, count], ...], most used first; size follows the count
+  function words(el) {
+    const W = JSON.parse(el.dataset.words), n = W.map((w) => w[1]), max = Math.max(...n), min = Math.min(...n);
+    el.innerHTML = W.map(([t, c], i) => `<span style="--fs:${f(16 + ((c - min) / (max - min || 1)) * 40)}px${i ? "" : ";--wc:var(--c)"}">${t}<small>${c}</small></span>`).join("");
+  }
+  document.querySelectorAll(".waffle[data-parts]").forEach(waffle);
+  document.querySelectorAll(".dots[data-total]").forEach(dots);
+  document.querySelectorAll(".trend[data-series]").forEach(trend);
+  document.querySelectorAll(".words[data-words]").forEach(words);
+  const draw = () => { document.querySelectorAll(".pen[data-pen], .spot[data-pen]").forEach(pen); document.querySelectorAll(".grow, .trk").forEach(wires); };
+  draw(); window.addEventListener("load", draw);
+  if (document.fonts) { document.fonts.ready.then(draw); document.fonts.addEventListener("loadingdone", draw); }
+  // redraw when anything marked changes size: a font swapping in, a picture loading, the window resizing
+  let t; const ro = new ResizeObserver(() => { clearTimeout(t); t = setTimeout(draw, 60); });
+  [document.body, ...document.querySelectorAll(".pen[data-pen], .spot[data-pen], .grow, .trk")].forEach((el) => ro.observe(el));
+  if (navigator.webdriver || /[?&]static\b/.test(location.search)) document.documentElement.classList.add("static");
+  else {
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -10% 0px" });
+    document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+  }
+
+  // rereCheck(): run it in the console at every width you check. It lists what to fix, or says all clear.
+  window.rereCheck = () => {
+    const out = [], W = document.documentElement.clientWidth, main = document.querySelector("main");
+    const name = (el) => { const tx = el.textContent.trim().replace(/\s+/g, " "); return el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + (el.classList.length ? "." + [...el.classList].join(".") : "") + (tx ? ` "${tx.slice(0, 40)}"` : ""); };
+    const hit = (a, b, m) => a.left < b.right - m && b.left < a.right - m && a.top < b.bottom - m && b.top < a.bottom - m;
+    const inside = (a, b) => a.left >= b.left - 1 && a.right <= b.right + 1 && a.top >= b.top - 1 && a.bottom <= b.bottom + 1;
+    const swipes = ".ads, .steps, .scroll, svg, .pen, .spot";
+    const clipped = (el) => { for (let p = el.parentElement; p && p !== main; p = p.parentElement) if (getComputedStyle(p).overflowX !== "visible") return true; return false; };
+    if (document.documentElement.scrollWidth > W + 1) out.push(`The page scrolls sideways at ${W}px: it is ${document.documentElement.scrollWidth}px wide.`);
+    for (const el of main.querySelectorAll("*")) {
+      if (el.closest(swipes) || !el.getClientRects().length) continue;
+      const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+      if (r.width && (r.right > W + 1 || r.left < -1) && !clipped(el)) out.push(`Sticks out of the screen: ${name(el)}`);
+      if (cs.display !== "inline" && cs.textOverflow !== "ellipsis" && cs.overflowX === "visible" && el.scrollWidth > el.clientWidth + 2 && [...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim())) out.push(`Text too wide for its box: ${name(el)}`);
+    }
+    // notes: never on text, never on a picture, never on a border
+    const lines = [], walk = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) { const n = walk.currentNode; if (!n.data.trim() || n.parentElement.closest(".note, .missing")) continue; const rg = document.createRange(); rg.selectNodeContents(n); for (const r of rg.getClientRects()) lines.push([r, n.data.trim()]); }
+    const pics = [...main.querySelectorAll("img, video, .missing")].map((p) => p.getBoundingClientRect());
+    const boxes = [...main.querySelectorAll(".card, .stats, .grow, .grow-goal, .trk, .flow, .phone, .m-row, .ad, .post, .page, .sowhat, .shot-fig .frame, .play li, .plan, .layers, .check li, .ev, .gate, .waffle .cells")];
+    for (const note of main.querySelectorAll(".note")) {
+      if (!note.getClientRects().length) continue;
+      const r = note.getBoundingClientRect(), label = `Note "${note.textContent.trim()}"`;
+      const t = lines.find(([lr]) => hit(r, lr, 2)); if (t) out.push(`${label} touches the text "${t[1].slice(0, 40)}"`);
+      if (pics.some((p) => hit(r, p, 2))) out.push(`${label} sits on a picture`);
+      const swipe = note.closest(".ads, .steps, .scroll"); // a note in a row you swipe can run past the box it scrolls in
+      const b = boxes.find((x) => { const br = x.getBoundingClientRect(); return hit(r, br, 3) && !inside(r, br) && !(swipe && x.contains(swipe)); }); if (b) out.push(`${label} sits on the border of ${name(b).split(" ")[0]}`);
+    }
+    for (const m of document.querySelectorAll("[data-missing]")) out.push(`Picture didn't load: ${m.dataset.missing}`);
+    document.querySelectorAll(".ad").forEach((ad, i) => {
+      if (!ad.querySelector(".media img, .media video")) out.push(`Ad ${i + 1} has no creative`);
+      const a = ad.querySelector(".library a[href]"); if (!a || /0{9}/.test(a.href)) out.push(`Ad ${i + 1} has no link to its ad-library page`);
+    });
+    const left = (document.body.innerText.match(/\bAcme\b|example\.com|acme\.com/gi) || []).length;
+    if (left) out.push(`Example text from the template is still on the page (${left}×: "Acme", "acme.com" or "example.com")`);
+    return out.length ? out : [`All clear at ${W}px.`];
+  };
+})();
+</script>
+</body>
+</html>

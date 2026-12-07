@@ -1,0 +1,18 @@
+{
+  "name": "rere",
+  "owner": {
+    "name": "Nik Zechner"
+  },
+  "metadata": {
+    "description": "RERE, reverse engineer revenue engines: find out how any company gets its customers."
+  },
+  "plugins": [
+    {
+      "name": "rere",
+      "source": "./",
+      "description": "Reverse engineer how any company gets its customers: its ads, landing pages, funnels, SEO, AI search and tracking, as a sourced report and a visual page to share. Paid data from treg.to (new accounts get $1 free).",
+      "category": "marketing",
+      "homepage": "https://github.com/nikzechner/rere"
+    }
+  ]
+}
