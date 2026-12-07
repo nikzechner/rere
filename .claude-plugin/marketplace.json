@@ -10,7 +10,7 @@
     {
       "name": "rere",
       "source": "./",
-      "description": "Reverse engineer how any company gets its customers: its ads, landing pages, funnels, SEO, AI search and tracking, answered right in Claude, with a source for every number. Paid data from treg.to (new accounts get $1 free).",
+      "description": "Reverse engineer how any company gets its customers: it checks what drives them (search, ads, creators and social, content, AI, partners), goes deep there, and answers right in Claude with a source for every number. Paid data from treg.to (new accounts get $1 free).",
       "category": "marketing",
       "homepage": "https://github.com/nikzechner/rere"
     }

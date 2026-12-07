@@ -6,9 +6,9 @@
 
 **Give it a domain. Get back how that company gets its customers.**
 
-RERE is a skill for Claude Code. Point it at any company and it works out every way people find them (search, partners, AI assistants, ads), the ads that work and where they land, the flow from an ad to the sign-up, what the site tracks, and how to beat them. The answer comes right in Claude, in plain words, with a source for every number.
+RERE is a skill for Claude Code. Point it at any company and it first checks what actually drives it: search pages, ads, creators and social, content, AI assistants or partners. Then it goes deep where the company does: the posts, ads or pages that work, how they track them, the flow to the sign-up, and how to beat them. The answer comes right in Claude, in plain words, with a source for every number.
 
-**See what a run finds:** we turned one into [How Zapier gets its customers →](https://centipage.com/teardowns/zapier?utm_source=github&utm_medium=readme&utm_campaign=rere)
+**See what a run finds:** [How Zapier gets its customers →](https://centipage.com/teardowns/zapier?utm_source=github&utm_medium=readme&utm_campaign=rere) (search and ads) and [How Higgsfield gets its customers →](https://centipage.com/teardowns/higgsfield?utm_source=github&utm_medium=readme&utm_campaign=rere) (creators and social)
 
 ## Install
 
@@ -29,6 +29,7 @@ Ask in plain words:
 rere linear.app
 How does Notion get its customers?
 What ads does Ramp run, and where do they land?
+How does Higgsfield use creators on TikTok?
 ```
 
 Or call it by name: `/rere:rere stripe.com`.
@@ -40,6 +41,14 @@ The teardown, as Claude's answer. Here's how the Zapier run starts:
 > ### How Zapier gets its customers
 >
 > We took zapier.com apart: its 414,466 pages, its ads, everything it tracks and how it shows up in AI answers.
+>
+> **What drives them**
+>
+> | Channel | Weight | Why |
+> |---|---|---|
+> | SEO | Main engine | 414,466 pages, about 96% from templates |
+> | Paid ads | Supporting | Tags for 10 ad platforms, 361 active Meta ads |
+> | AI | Supporting | Zapier MCP, llms.txt, 30 of 40 top searches linked in Google's AI answer |
 >
 > **The short version**
 >
@@ -65,25 +74,18 @@ Every answer ends with its sources, what RERE couldn't measure, and what the run
 
 ## What it finds
 
-Up to 15 chapters, in this order. It drops any chapter it has no data for.
+**First, what drives them.** A quick check (about $0.02) scores every channel as the main engine, supporting, minor or absent:
 
-| # | Chapter | What it shows |
-|---|---|---|
-| 1 | How they grow | Every way in, ending at the free sign-up |
-| 2 | Their homepage | Who it talks to, and the trust signals |
-| 3 | Their pages | How many, and how many come from templates |
-| 4 | Google | Clicks and keywords over a year, the searches that send the most people |
-| 5 | AI search | How often Google's AI answer cites them, and what they publish for AI agents (`llms.txt`, MCP) |
-| 6 | Ad spend | Every ad platform they pay, with spend estimates |
-| 7 | Their best ads | The real ads, ranked, each linked to its ad library page |
-| 8 | Landing pages | Where ad clicks land, and whether the page matches the ad |
-| 9 | Their best flow | From ad to sign-up, step by step |
-| 10 | Tracking | Which ad platforms hear about sign-ups, activations and payments |
-| 11 | Their tools | The stack by layer, and what's missing |
-| 12 | Pricing | The plans and the push to upgrade |
-| 13 | Their blog | Whether posts send readers to the product |
-| 14 | Elsewhere | YouTube, Reddit, partner directories |
-| 15 | How to beat them | Each gap, why it matters, and the play |
+| Channel | What RERE looks at |
+|---|---|
+| SEO | Pages and templates, Google clicks and keywords, the searches that send people |
+| Paid ads | Meta, Google, TikTok and LinkedIn ads, their strongest ads, where they land |
+| Social and creators | Their own accounts, creators who post for them, big-name partners, contests, the tracked links behind it all |
+| Content | The blog, YouTube, newsletters and courses, and where they send readers |
+| AI | Files for AI agents, MCP servers, links in Google's AI answers |
+| Partners and community | Integrations, affiliates, resellers, Reddit and their own community |
+
+**Then the teardown leans into it.** The main engine gets three or four chapters, a supporting channel gets one, and an empty channel gets one line ("0 Meta ads from their own page"). Every teardown also covers the homepage, the tracking, the pricing and the best flow from their strongest ad, post or page to the sign-up, and ends with how to beat them.
 
 ## What it costs
 
@@ -92,33 +94,38 @@ Reading the site itself (pages, tracking, pricing, the flow) is free. Search and
 | Run | Adds | Cost |
 |---|---|---|
 | Free | Site map, homepage, pricing, tracking, the flow, the files for AI agents | $0 |
-| Lean | Google rankings, Meta and Google ads with their real copy | about $0.10–0.30 |
-| Full | Ad spend, the strongest ads ranked, where ad traffic lands | about $0.90 |
+| Engine check | Scores every channel before any deep dive | about $0.02 |
+| Lean | A deep dive on the main engine: Google rankings, ads with their real copy, or creators' and their own posts with their numbers | about $0.05–0.30 |
+| Full | Adds ad spend, the strongest ads ranked and where ad traffic lands, for companies that buy their reach | about $0.90 |
 
-A full run on zapier.com cost about $0.93. RERE checks your balance first, stops at $1 unless you give it another limit, asks before any call over $0.10, and tells you what the run cost at the end.
+A full run on zapier.com cost about $0.93. Higgsfield, which grows through creators, cost about $0.54, and the social deep dive in it under $0.02. RERE checks your balance first, stops at $1 unless you give it another limit, asks before any call over $0.10, and tells you what the run cost at the end.
 
 **No treg?** RERE still runs on the free sources. Chapters that need paid data are listed as "not measured" instead of guessed.
 
 ## How it works
 
-The skill is three Markdown files:
+The skill is a set of Markdown files:
 
 - [`SKILL.md`](skills/rere/SKILL.md): the run, step by step, and the rules
-- [`research.md`](skills/rere/references/research.md): where every number comes from, with the treg endpoints and prices
-- [`chapters.md`](skills/rere/references/chapters.md): the story, chapter by chapter
+- [`engine-check.md`](skills/rere/references/engine-check.md): how it scores each channel before spending money
+- [`channels/`](skills/rere/references/channels/): one guide per channel (site, SEO, ads, social, content, AI, partners), with the treg endpoints and prices
+- [`chapters.md`](skills/rere/references/chapters.md): how the story takes the shape of the engine
 
 The rules came out of real teardowns:
 
-1. Stop at the free sign-up. Enterprise sales, customer stories and life after sign-up stay out.
-2. Start with the big picture.
-3. Use the real ads, never made-up ones: their real copy, word for word, each linked to its ad library page.
-4. Rank the top performers by a signal you can name: run time, re-runs, a provider's ranking.
-5. Point out reuse. The picture they keep re-running is the one that works.
-6. Follow the best flow from ad to sign-up, and judge whether the page keeps the ad's promise.
-7. Source every number. Estimates say so. Never invent one.
-8. Write headlines a 14-year-old gets.
-9. Keep it short and easy to scan: the answer first, then the facts.
-10. End with how to beat them.
+1. Lean into what they actually do. The main engine gets the depth; an empty channel gets one line.
+2. Stop at the free sign-up. Enterprise sales, customer stories and life after sign-up stay out.
+3. Start with the big picture.
+4. Use the real ads and posts, never made-up ones, each linked to where it lives.
+5. Rank by a signal that fits the channel, and name it: run time for ads, comments per 1,000 views for posts, clicks for pages.
+6. Point out reuse. The idea they keep re-cutting is the one that works.
+7. Check that a difference is real before you call it the reason.
+8. Follow the money and the leads: take tracked links apart and see who gets the sign-up.
+9. Follow the best flow to the sign-up, and judge whether each step keeps the promise.
+10. Source every number. Estimates say so. Never invent one.
+11. Write headlines a 14-year-old gets.
+12. Keep it short and easy to scan.
+13. End with how to beat them.
 
 ## Without the plugin
 
