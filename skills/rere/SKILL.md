@@ -30,7 +30,7 @@ The reply, in this order (details in [references/chapters.md](references/chapter
 
 ## The run
 
-1. **Read the site** (free): homepage, sign-up, pricing, tracking, sitemaps, files for AI. See [references/channels/site.md](references/channels/site.md). This also gives the first engine signals: page counts, ad pixels, social links, creator or partner programs.
+1. **Read the site** (free): homepage, sign-up, pricing, tracking, A/B tests, sitemaps, files for AI. See [references/channels/site.md](references/channels/site.md). This also gives the first engine signals: page counts, ad pixels, social links, creator or partner programs.
 2. **Check the engine** (~$0.02): one or two cheap signals per channel, then score each as main engine, supporting, minor or absent. See [references/engine-check.md](references/engine-check.md). Tell the user the result in one line before the deep dive ("Higgsfield runs on creators; going deep there").
 3. **Go deep on the main engine** with its guide: [seo.md](references/channels/seo.md), [ads.md](references/channels/ads.md), [social.md](references/channels/social.md), [content.md](references/channels/content.md), [ai.md](references/channels/ai.md) or [partners.md](references/channels/partners.md). Most of the budget goes here.
 4. **One pass per supporting channel**, a few cents each. Minor channels: free sources only. Absent channels: nothing more.

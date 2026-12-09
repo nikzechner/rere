@@ -85,7 +85,7 @@ Every answer ends with its sources, what RERE couldn't measure, and what the run
 | AI | Files for AI agents, MCP servers, links in Google's AI answers |
 | Partners and community | Integrations, affiliates, resellers, Reddit and their own community |
 
-**Then the teardown leans into it.** The main engine gets three or four chapters, a supporting channel gets one, and an empty channel gets one line ("0 Meta ads from their own page"). Every teardown also covers the homepage, the tracking, the pricing and the best flow from their strongest ad, post or page to the sign-up, and ends with how to beat them.
+**Then the teardown leans into it.** The main engine gets three or four chapters, a supporting channel gets one, and an empty channel gets one line ("0 Meta ads from their own page"). Every teardown also covers the homepage, the tracking, the A/B tests they're running (and which versions won), the pricing and the best flow from their strongest ad, post or page to the sign-up, and ends with how to beat them.
 
 ## What it costs
 
@@ -93,7 +93,7 @@ Reading the site itself (pages, tracking, pricing, the flow) is free. Search and
 
 | Run | Adds | Cost |
 |---|---|---|
-| Free | Site map, homepage, pricing, tracking, the flow, the files for AI agents | $0 |
+| Free | Site map, homepage, pricing, tracking, A/B tests and their history, the flow, the files for AI agents | $0 |
 | Engine check | Scores every channel before any deep dive | about $0.02 |
 | Lean | A deep dive on the main engine: Google rankings, ads with their real copy, or creators' and their own posts with their numbers | about $0.05–0.30 |
 | Full | Adds ad spend, the strongest ads ranked and where ad traffic lands, for companies that buy their reach | about $0.90 |

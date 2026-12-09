@@ -41,13 +41,14 @@ Pick from each channel's menu, in order of weight. Main engine: 3–4 chapters. 
 |---|---|
 | Here's what their homepage says | The first screen word for word, how the menu sorts visitors, trust signals, deals |
 | Here's how they track everything | Which events go to which platforms, what waits for consent, tracked links, odd tricks |
+| Here's what they're testing right now | The testing tool and who runs it, the live tests (page, who sees it, split, what the version says), what won and now goes to everyone, what's coming next, and the pattern ("every test removes a step before sign-up") |
 | Here's how they get you to pay | The plans as their pricing page shows them, monthly vs yearly, deadlines, the free plan |
 
 The best flow goes with the main engine: from their strongest ad, creator post or ranking page to the sign-up, screen by screen.
 
 **Two examples:**
 
-- **Zapier** (SEO main, paid ads supporting): grows → pages → page machine → Google → AI → ads → best ads → landing pages → best flow → homepage → tracking → pricing → blog → elsewhere → beat them.
+- **Zapier** (SEO main, paid ads supporting): grows → pages → page machine → Google → AI → ads → best ads → landing pages → best flow → homepage → tracking → A/B tests → pricing → blog → elsewhere → beat them.
 - **Higgsfield** (social main; AI and SEO supporting; Meta ads absent): grows → creator army → tracked creator links → their own reels → Iman Gadzhi → best flow from a TikTok → homepage → Google → AI → ads (Google only, and "0 Meta ads") → tracking → pricing → elsewhere → beat them.
 
 ## Writing rules

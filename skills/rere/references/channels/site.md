@@ -29,6 +29,38 @@ What it asks for: Google, Apple, email, "Continue with ChatGPT", name, card or n
 - Analytics on their own subdomain (`e.example.com` for PostHog, a first-party tracking path) and odd tricks (fake page paths as audience pixels, analytics switched off for staff) are worth a line.
 - **No ad pixels in the page** is a finding: it usually means tracking happens server-side or through tracked links (see [social.md](social.md)).
 
+## A/B tests (what they're testing, and what won)
+
+Most testing tools that change the page in the browser ship the whole test list to every visitor, and often with readable names. Reading it is free and shows what the team is working on right now.
+
+1. **Find the tool** in the homepage HTML and scripts:
+
+   | Tool | What to look for | Where the test list is |
+   |---|---|---|
+   | Optimizely Web | `cdn.optimizely.com/js/{projectId}.js` | In that file: the object after `{"accountId"` holds `layers` (tests), `views` (pages), `audiences`, `events` (goals) |
+   | VWO | `dev.visualwebsiteoptimizer.com`, `_vwo_code` | `window._vwo_exp` in a browser; campaign names, often readable |
+   | AB Tasty | `try.abtasty.com/{id}.js` | The tag file lists campaigns and variations |
+   | Convert | `cdn-*.convertexperiments.com/js/{id}.js` | The tag file lists experiences |
+   | PostHog | `/decide` or `/flags` requests, `posthog.init` | The flags call returns flag keys and the version you got |
+   | GrowthBook | `cdn.growthbook.io/api/features/{key}` | Public features JSON, unless encrypted |
+   | LaunchDarkly, Statsig | `clientstream.launchdarkly.com`, `statsig` | Flag keys (LaunchDarkly) or hashed names (Statsig): usually only worth a line |
+
+   None found is a finding too ("no testing tool in the page; tests, if any, run on the server").
+
+2. **Read the list.** For Optimizely, fetch the file and parse the data object as text; don't run it. The object holds functions (the change code), so swap each `function(...){...}` value for `null`, then parse it as JSON. For each test, write down:
+   - the **name** (agencies often use ticket ids and tags like `ZAPC-100 [Sign Up Page][All Devices] No-Surprise Billing`);
+   - the **page** (from its view's URL rules) and **who sees it** (its audiences: device, logged out, new visitors, a cookie);
+   - the **split** (`weightDistributions`: `endOfRange` out of 10,000). **One version at 10,000 means it won and now goes to everyone.**
+   - **QA-only** tests, whose audience is a staff or agency cookie: these are coming next. List them by name and don't try to see them.
+   - **A/A tests**, both sides the same, which check the setup.
+   - **What a version changes:** the readable words inside its change code ("Free plan includes 100 tasks a month…"). Quote them; that is the version's copy.
+   - The **goals** from `events`: sign-up steps, clicks, scroll depth.
+3. **Read the history.** The Wayback Machine often has copies of the same file: `https://web.archive.org/cdx/search/cdx?url=cdn.optimizely.com/js/{projectId}.js&output=json&fl=timestamp,length&filter=statuscode:200`. Fetch about two copies a month (`/web/{timestamp}id_/{url}`; some are gzipped) and line up each test's first and last appearance and its split. A test that ends at one version at 100% **won**. A test that leaves the file **ended**: it lost, or it was built into the site. Check the live page before calling it either way.
+4. **Who runs it.** Ticket prefixes, a QA cookie name or a support URL in the code often name the agency (Zapier: "Cro Metrics", tickets "ZAPC-…").
+5. **What a fresh visitor sees.** Fetch the page 8–10 times as a new visitor and compare the text. Differences point to tests run on the server, which the file can't show.
+
+**Limits to say out loud:** results (conversion rates, sample sizes) are never public, only which version won. Browser-side tests usually wait for cookie consent. Testing tools leave bots and headless browsers out of tests, so an automated browser gets the original page. Don't fake a browser to get in, force versions with cookies, or use a QA cookie. To show a version, quote its words from the change code and screenshot the page it changes. Screenshots of a version come only from the user, in their own browser.
+
 ## The best flow
 
 Follow the main engine's strongest piece of content to the sign-up: the top ad for an ads company, the top creator video for a creator company, the top-ranking page for an SEO company.
